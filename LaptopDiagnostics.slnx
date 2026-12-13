@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/LaptopDiagnostics.Agent.Core/LaptopDiagnostics.Agent.Core.csproj" />
+  <Project Path="src/LaptopDiagnostics.Agent/LaptopDiagnostics.Agent.csproj" />
+  <Project Path="src/LaptopDiagnostics.Contracts/LaptopDiagnostics.Contracts.csproj" />
+  <Project Path="tests/LaptopDiagnostics.Agent.Tests/LaptopDiagnostics.Agent.Tests.csproj" />
+</Solution>
