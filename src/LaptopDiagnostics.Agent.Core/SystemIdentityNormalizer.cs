@@ -1,5 +1,3 @@
-using LaptopDiagnostics.Contracts;
-
 namespace LaptopDiagnostics.Agent.Core;
 
 internal static class SystemIdentityNormalizer
@@ -23,11 +21,11 @@ internal static class SystemIdentityNormalizer
         "Unknown"
     };
 
-    public static HardwareReading<string> Normalize(string? rawValue, string source)
+    public static string? Normalize(string? rawValue)
     {
         string? value = rawValue?.Trim();
         return string.IsNullOrEmpty(value) || Placeholders.Contains(value)
-            ? HardwareReading<string>.NotAvailable(source, rawValue)
-            : HardwareReading<string>.Ok(source, value, rawValue);
+            ? null
+            : value;
     }
 }

@@ -1,7 +1,7 @@
-﻿<Window x:Class="LaptopDiagnostics.Agent.MainWindow"
+<Window x:Class="LaptopDiagnostics.Agent.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LaptopDiagnostics" Height="300" Width="560" MinWidth="360">
+        Title="LaptopDiagnostics" Height="640" Width="640" MinWidth="360">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="16">
             <StackPanel Orientation="Horizontal">
@@ -11,6 +11,9 @@
             <TextBlock x:Name="ReadStatus" Margin="0,8,0,0"
                        AutomationProperties.LiveSetting="Polite" />
 
+            <TextBlock x:Name="Privileges" Margin="0,4" />
+            <TextBlock x:Name="AccessNotice" TextWrapping="Wrap" Foreground="DarkOrange" Margin="0,0,0,8" />
+            <TextBlock Text="Urządzenie" FontWeight="SemiBold" />
             <Label Content="Producent" Target="{Binding ElementName=ManufacturerResult}" Padding="0,8,0,0" />
             <TextBlock x:Name="ManufacturerResult" TextWrapping="Wrap" />
 
@@ -19,6 +22,31 @@
 
             <Label Content="Rodzina urządzenia" Target="{Binding ElementName=SystemFamilyResult}" Padding="0,8,0,0" />
             <TextBlock x:Name="SystemFamilyResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Identyfikatory" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="SerialResult" TextWrapping="Wrap" />
+            <TextBlock x:Name="UuidResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Windows" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="WindowsResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Procesor" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="ProcessorsResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Pamięć RAM" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="MemoryResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Karty graficzne" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="GraphicsResult" TextWrapping="Wrap" />
+
+            <TextBlock Text="Dyski" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="DisksResult" TextWrapping="Wrap" />
+            <TextBlock Text="Bateria" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="BatteryResult" TextWrapping="Wrap" />
+            <TextBlock Text="Stan dysków" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="HealthResult" TextWrapping="Wrap" />
+            <TextBlock Text="Temperatury" FontWeight="SemiBold" Margin="0,16,0,4" />
+            <TextBlock x:Name="ThermalResult" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </Window>

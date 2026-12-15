@@ -81,14 +81,14 @@ public sealed class SystemIdentityReaderTests
     [Fact]
     public async Task OnePropertyExceptionLeavesOtherReadingsAvailable()
     {
-        var source = new FakeSource(token => Task.FromResult(ComputerSystemProperties.Capture(
+        var source = new FakeSource(token => Task.FromResult<IReadOnlyList<CimRow>>([CimRow.Capture(["Manufacturer", "Model", "SystemFamily"],
             property => property switch
             {
                 "Manufacturer" => "Example Devices",
                 "Model" => throw new InvalidOperationException("Synthetic property error"),
                 "SystemFamily" => "Test Series",
                 _ => null
-            }, token)));
+            }, token)]));
 
         SystemIdentity result = await new SystemIdentityReader(source).ReadAsync();
 
@@ -102,7 +102,7 @@ public sealed class SystemIdentityReaderTests
     {
         const string message = "Synthetic query error";
         var source = new FakeSource(_ =>
-            Task.FromException<ComputerSystemProperties>(new InvalidOperationException(message)));
+            Task.FromException<IReadOnlyList<CimRow>>(new InvalidOperationException(message)));
 
         SystemIdentity result = await new SystemIdentityReader(source).ReadAsync();
 
@@ -128,7 +128,7 @@ public sealed class SystemIdentityReaderTests
     public async Task CancellationDuringReadPropagatesFromSource()
     {
         using var cancellation = new CancellationTokenSource();
-        var completion = new TaskCompletionSource<ComputerSystemProperties>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<IReadOnlyList<CimRow>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var source = new FakeSource(token => completion.Task.WaitAsync(token));
 
         Task<SystemIdentity> reading = new SystemIdentityReader(source).ReadAsync(cancellation.Token);
@@ -142,12 +142,12 @@ public sealed class SystemIdentityReaderTests
     public async Task CancellationDuringReadIsObservedEvenIfTheSourceReturnsData()
     {
         using var cancellation = new CancellationTokenSource();
-        var completion = new TaskCompletionSource<ComputerSystemProperties>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<IReadOnlyList<CimRow>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var source = new FakeSource(_ => completion.Task);
 
         Task<SystemIdentity> reading = new SystemIdentityReader(source).ReadAsync(cancellation.Token);
         cancellation.Cancel();
-        completion.SetResult(new(new("Example Devices"), new("Notebook 42"), new("Test Series")));
+        completion.SetResult([new CimRow(new Dictionary<string, CimProperty> { ["Manufacturer"] = new("Example Devices") })]);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading);
     }
@@ -169,15 +169,15 @@ public sealed class SystemIdentityReaderTests
     }
 
     private static SystemIdentityReader CreateReader(IReadOnlyDictionary<string, string?> values) =>
-        new(new FakeSource(token => Task.FromResult(ComputerSystemProperties.Capture(
-            property => values.GetValueOrDefault(property), token))));
+        new(new FakeSource(token => Task.FromResult<IReadOnlyList<CimRow>>(
+            [CimRow.Capture(["Manufacturer", "Model", "SystemFamily"], property => values.GetValueOrDefault(property), token)])));
 
     private static void AssertOk(HardwareReading<string> reading, string expected, string raw, string property)
     {
         Assert.Equal(ReadingStatus.Ok, reading.Status);
         Assert.Equal(expected, reading.Value);
         Assert.Equal(raw, reading.RawValue);
-        Assert.Equal($"Fake computer system.{property}", reading.Source);
+        Assert.Equal($"WMI Win32_ComputerSystem.{property}", reading.Source);
         Assert.Null(reading.ErrorMessage);
     }
 
@@ -186,7 +186,7 @@ public sealed class SystemIdentityReaderTests
         Assert.Equal(ReadingStatus.NotAvailable, reading.Status);
         Assert.Null(reading.Value);
         Assert.Equal(raw, reading.RawValue);
-        Assert.Equal($"Fake computer system.{property}", reading.Source);
+        Assert.Equal($"WMI Win32_ComputerSystem.{property}", reading.Source);
         Assert.Null(reading.ErrorMessage);
     }
 
@@ -195,16 +195,16 @@ public sealed class SystemIdentityReaderTests
         Assert.Equal(ReadingStatus.Failed, reading.Status);
         Assert.Null(reading.Value);
         Assert.Null(reading.RawValue);
-        Assert.Equal($"Fake computer system.{property}", reading.Source);
+        Assert.Equal($"WMI Win32_ComputerSystem.{property}", reading.Source);
         Assert.Equal(error, reading.ErrorMessage);
     }
 
-    private sealed class FakeSource(Func<CancellationToken, Task<ComputerSystemProperties>> read) : IComputerSystemSource
+    private sealed class FakeSource(Func<CancellationToken, Task<IReadOnlyList<CimRow>>> read) : ICimSource
     {
         public string Name => "Fake computer system";
         public int CallCount { get; private set; }
 
-        public Task<ComputerSystemProperties> ReadAsync(CancellationToken cancellationToken)
+        public Task<IReadOnlyList<CimRow>> QueryAsync(string className, IReadOnlyList<string> properties, CancellationToken cancellationToken, string namespaceName = ICimSource.DefaultNamespace)
         {
             CallCount++;
             return read(cancellationToken);
