@@ -1,12 +1,24 @@
 ﻿<Window x:Class="LaptopDiagnostics.Agent.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:LaptopDiagnostics.Agent"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="LaptopDiagnostics" Height="300" Width="560" MinWidth="360">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="ReadButton" Click="ReadDevice_Click">Odczytaj dane urządzenia</Button>
+                <Button x:Name="CancelButton" Click="CancelRead_Click" IsEnabled="False" Margin="8,0,0,0">Anuluj</Button>
+            </StackPanel>
+            <TextBlock x:Name="ReadStatus" Margin="0,8,0,0"
+                       AutomationProperties.LiveSetting="Polite" />
 
-    </Grid>
+            <Label Content="Producent" Target="{Binding ElementName=ManufacturerResult}" Padding="0,8,0,0" />
+            <TextBlock x:Name="ManufacturerResult" TextWrapping="Wrap" />
+
+            <Label Content="Model" Target="{Binding ElementName=ModelResult}" Padding="0,8,0,0" />
+            <TextBlock x:Name="ModelResult" TextWrapping="Wrap" />
+
+            <Label Content="Rodzina urządzenia" Target="{Binding ElementName=SystemFamilyResult}" Padding="0,8,0,0" />
+            <TextBlock x:Name="SystemFamilyResult" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
 </Window>
