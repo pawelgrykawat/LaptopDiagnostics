@@ -1,18 +1,26 @@
 <Window x:Class="LaptopDiagnostics.Agent.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LaptopDiagnostics" Height="640" Width="640" MinWidth="360">
+        Title="LaptopDiagnostics" Height="720" Width="740" MinWidth="420">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="16">
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel>
                 <Button x:Name="ReadButton" Click="ReadDevice_Click">Odczytaj dane urządzenia</Button>
+                <Button x:Name="BenchmarkButton" Click="PrepareBenchmarks_Click" Margin="8,0,0,0">Uruchom testy wydajności</Button>
                 <Button x:Name="CancelButton" Click="CancelRead_Click" IsEnabled="False" Margin="8,0,0,0">Anuluj</Button>
+            </WrapPanel>
+            <StackPanel x:Name="Confirmation" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock TextWrapping="Wrap" Text="Badanie potrwa około 40–60 sekund. W tym czasie nie korzystaj z komputera. Test obejmuje wyłącznie przydzielony bufor i NIE zastępuje MemTest86." />
+                <TextBlock x:Name="PowerNotice" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4" />
+                <Button x:Name="StartButton" Click="StartBenchmarks_Click" HorizontalAlignment="Left" Padding="12,3">Rozpocznij pomiar</Button>
             </StackPanel>
+            <ProgressBar x:Name="BenchmarkBar" Visibility="Collapsed" Height="8" Margin="0,10,0,0" />
             <TextBlock x:Name="ReadStatus" Margin="0,8,0,0"
                        AutomationProperties.LiveSetting="Polite" />
 
             <TextBlock x:Name="Privileges" Margin="0,4" />
             <TextBlock x:Name="AccessNotice" TextWrapping="Wrap" Foreground="DarkOrange" Margin="0,0,0,8" />
+            <TextBlock x:Name="BenchmarkOutput" TextWrapping="Wrap" Margin="0,0,0,8" />
             <TextBlock Text="Urządzenie" FontWeight="SemiBold" />
             <Label Content="Producent" Target="{Binding ElementName=ManufacturerResult}" Padding="0,8,0,0" />
             <TextBlock x:Name="ManufacturerResult" TextWrapping="Wrap" />

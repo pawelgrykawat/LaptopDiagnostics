@@ -9,12 +9,18 @@ public sealed class ThermalReader(ICimSource source, TimeProvider? clock = null)
     public const string Perf = "Win32_PerfFormattedData_Counters_ThermalZoneInformation";
     public const string Acpi = "MSAcpi_ThermalZoneTemperature";
 
-    public async Task<IReadOnlyList<ThermalZone>> ReadAsync(IProgress<int>? progress, CancellationToken token)
+    public Task<IReadOnlyList<ThermalZone>> ReadAsync(IProgress<int>? progress, CancellationToken token) =>
+        SampleAsync(3, progress, token);
+
+    public async Task<IReadOnlyList<HardwareReading<double>>> SnapshotAsync(CancellationToken token) =>
+        (await SampleAsync(1, null, token).ConfigureAwait(false)).SelectMany(z => z.Samples).ToArray();
+
+    private async Task<IReadOnlyList<ThermalZone>> SampleAsync(int count, IProgress<int>? progress, CancellationToken token)
     {
         var time = clock ?? TimeProvider.System;
         var samples = new Dictionary<(string Type, string Key), List<HardwareReading<double>>>();
         var interval = TimeSpan.FromSeconds(2);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < count; i++)
         {
             token.ThrowIfCancellationRequested();
             var start = time.GetTimestamp();
@@ -22,7 +28,7 @@ public sealed class ThermalReader(ICimSource source, TimeProvider? clock = null)
             await Collect(Perf, "Name", ["HighPrecisionTemperature", "Temperature"], ICimSource.DefaultNamespace);
             await Collect(Acpi, "InstanceName", ["CurrentTemperature"], @"root\WMI");
             var delay = interval - time.GetElapsedTime(start);
-            if (i < 2 && delay > TimeSpan.Zero)
+            if (i + 1 < count && delay > TimeSpan.Zero)
                 await Task.Delay(delay, time, token).ConfigureAwait(false);
         }
 

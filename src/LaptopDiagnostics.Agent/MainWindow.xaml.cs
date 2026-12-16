@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         using var cancellation = new CancellationTokenSource();
         activeRead = cancellation;
         ReadButton.IsEnabled = false;
+        BenchmarkButton.IsEnabled = false;
         CancelButton.IsEnabled = true;
         ReadStatus.Text = "Odczyt w toku…";
         ManufacturerResult.Text = ModelResult.Text = SystemFamilyResult.Text = string.Empty;
@@ -72,12 +73,20 @@ public partial class MainWindow : Window
                     "Pozostałe wyniki są dostępne. Możesz ponownie uruchomić aplikację jako administrator, aby rozszerzyć zakres diagnostyki.";
             activeRead = null;
             ReadButton.IsEnabled = true;
+            BenchmarkButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
         }
     }
 
     private void CancelRead_Click(object sender, RoutedEventArgs e)
     {
+        if (Confirmation.IsVisible)
+        {
+            Confirmation.Visibility = Visibility.Collapsed;
+            ReadButton.IsEnabled = BenchmarkButton.IsEnabled = true;
+            CancelButton.IsEnabled = false;
+            return;
+        }
         CancelButton.IsEnabled = false;
         ReadStatus.Text = "Anulowanie odczytu…";
         activeRead?.Cancel();
