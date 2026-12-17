@@ -3,7 +3,10 @@ using LaptopDiagnostics.Contracts;
 
 namespace LaptopDiagnostics.Agent.Core.Benchmarks;
 
-public sealed record BenchmarkProgress(string Method, int Step, int Total, double Percent);
+public sealed record BenchmarkProgress(string Method, int Step, int Total, double Percent)
+{
+    public bool IsVerification { get; init; }
+}
 
 public sealed class BenchmarkSuite
 {

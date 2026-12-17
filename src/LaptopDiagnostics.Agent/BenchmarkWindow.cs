@@ -9,10 +9,14 @@ namespace LaptopDiagnostics.Agent;
 public partial class MainWindow
 {
     private IReadOnlyList<BenchmarkResult> lastBenchmarks = [];
+    private string confirmedVolume = "";
 
     private void PrepareBenchmarks_Click(object sender, RoutedEventArgs e)
     {
         if (!ReleaseBuild()) return;
+        confirmedVolume = DiskBenchmark.TempVolume;
+        DiskNotice.Text = confirmedVolume.Length == 0 ? "Test dysku pominięty — brak lokalnej litery TEMP"
+            : $"Test zapisze tymczasowy plik 1 GiB na dysku {confirmedVolume} i usunie go po zakończeniu.";
         var power = WindowsConditions.Power();
         PowerNotice.Text = DescribePower(power) + (power.ACLineStatus == 0
             ? "\nWyniki na baterii nie są porównywalne z wynikami przy zasilaczu" : "");
@@ -40,10 +44,19 @@ public partial class MainWindow
         BenchmarkBar.Value = 0;
         BenchmarkOutput.Text = "";
         var watch = Stopwatch.StartNew();
+        bool includeDisk = IncludeDisk.IsChecked == true;
         var progress = new Progress<BenchmarkProgress>(phase =>
         {
             if (activeRead != cancellation || cancellation.IsCancellationRequested) return;
-            BenchmarkBar.Value = phase.Percent;
+            bool disk = phase.Method.StartsWith("DISK-");
+            BenchmarkBar.Value = includeDisk && !disk ? phase.Percent * 0.75 : phase.Percent;
+            if (disk)
+            {
+                ReadStatus.Text = phase.IsVerification ? "DISK-SR — weryfikacja danych poza pomiarem"
+                    : phase.Step == 0 ? "DISK-SW — sprawdzanie celu i przygotowanie pliku"
+                    : $"{phase.Method} — przejście {phase.Step}/{phase.Total}";
+                return;
+            }
             string step = phase.Step == 0 ? phase.Method == "RAM-INT" ? "przygotowanie" : "rozgrzewka"
                 : phase.Method == "RAM-INT" ? $"wzorzec {phase.Step}/{phase.Total}" : $"próba {phase.Step}/{phase.Total}";
             ReadStatus.Text = $"{phase.Method} — {step}";
@@ -53,9 +66,13 @@ public partial class MainWindow
             string version = typeof(MainWindow).Assembly.GetName().Version!.ToString();
             var suite = new BenchmarkSuite(version, new ThermalReader(new WmiCimSource()));
             lastBenchmarks = await suite.RunAsync(progress, cancellation.Token);
+            var disks = await DiskBenchmark.RunAsync(version, includeDisk, confirmedVolume, progress, cancellation.Token);
+            lastBenchmarks = [.. lastBenchmarks, .. disks];
             watch.Stop();
-            BenchmarkOutput.Text = string.Join("\n\n", lastBenchmarks.Select(DescribeResult)) +
-                "\n\nTest obejmuje wyłącznie przydzielony bufor i NIE zastępuje MemTest86.";
+            BenchmarkOutput.Text = string.Join("\n\n", lastBenchmarks.TakeWhile(r => r.Context.Disk == null).Select(DescribeResult)) +
+                "\n\nTest obejmuje wyłącznie przydzielony bufor i NIE zastępuje MemTest86.\n\n" + DescribeDisk(disks);
+            if (disks[0].Context.Disk?.Cleanup == DiskCleanup.Failed)
+                AccessNotice.Text = "⚠ Nie udało się potwierdzić usunięcia pliku lub katalogu %TEMP%\\LaptopDiagnostics.";
             bool cancelled = lastBenchmarks.Any(r => r.Status == BenchmarkStatus.Cancelled);
             ReadStatus.Text = $"{(cancelled ? "Anulowano" : "Zakończono")} — {watch.Elapsed.TotalSeconds:F2} s";
             if (!cancelled) BenchmarkBar.Value = 100;
@@ -71,6 +88,56 @@ public partial class MainWindow
             CancelButton.IsEnabled = false;
             BenchmarkBar.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private static string DescribeDisk(BenchmarkResult[] results)
+    {
+        var disk = results[0].Context.Disk!;
+        string bus = disk.BusType is int code ? HardwareLabels.DiskBus(code) : "brak danych";
+        string media = disk.MediaType is int type ? HardwareLabels.DiskMedia(type) : "brak danych";
+        var lines = new List<string>
+        {
+            $"Dysk {disk.Volume} {disk.Model} · {bus} · {media} · czas fazy {disk.PhaseDuration.TotalSeconds:F2} s"
+        };
+        if (disk.FreeBytes is long free) lines.Add($"Wolne przed testem: {free / 1073741824d:F2} GiB");
+        if (disk.TemperatureBefore.HasValue || disk.TemperatureAfter.HasValue)
+            lines.Add($"NVMe przed / po: {disk.TemperatureBefore?.ToString("F2") ?? "—"} / {disk.TemperatureAfter?.ToString("F2") ?? "—"} °C");
+        foreach (var result in results)
+        {
+            string detail = result.Reason switch
+            {
+                BenchmarkReason.Disabled => "wyłączono w oknie",
+                BenchmarkReason.UnsafeVolume => "niepewny wolumin TEMP",
+                BenchmarkReason.UnknownDisk => "nie ustalono dysku lub magistrali",
+                BenchmarkReason.UnsupportedBus => "niedozwolona magistrala",
+                BenchmarkReason.InsufficientSpace => "potrzeba co najmniej 6 GiB wolnego miejsca",
+                BenchmarkReason.InvalidSector => "nie ustalono zgodnego rozmiaru sektora",
+                BenchmarkReason.TimeLimit => "przekroczono limit 120 s",
+                BenchmarkReason.IncompleteWrite => "nie ukończono zapisu",
+                BenchmarkReason.TooFewValidTrials => "za mało poprawnych przejść",
+                BenchmarkReason.DataMismatch => "niezgodność danych w przejściu weryfikacyjnym",
+                BenchmarkReason.AccessDenied => "odmowa dostępu",
+                _ => "błąd wykonania"
+            };
+            string summary = result.Status switch
+            {
+                BenchmarkStatus.Completed => $"mediana {result.Median:F2} MB/s · rozrzut {result.RelativeSpread:P2}",
+                BenchmarkStatus.Cancelled => "anulowano",
+                BenchmarkStatus.Skipped => "pominięto — " + detail,
+                _ => "przerwano — " + detail
+            };
+            lines.Add($"{result.MethodId} v{result.MethodVersion} · {summary} · poprawne {result.ValidTrials}/{result.Trials.Count}");
+            if (result.Context.Disk?.MismatchedBlocks is int mismatches)
+                lines.Add($"Bloki niezgodne ze wzorcem: {mismatches}");
+        }
+        lines.Add(disk.Cleanup switch
+        {
+            DiskCleanup.Removed => "Potwierdzono usunięcie pliku testowego.",
+            DiskCleanup.Failed => "⚠ Nieudane sprzątanie pliku lub katalogu testowego.",
+            _ => "Plik testowy nie powstał."
+        });
+        lines.Add("Wynik opisuje szybkość chwilową (plik 1 GiB mieści się w pamięci podręcznej SLC wielu SSD), nie ciągłą.");
+        return string.Join("\n", lines);
     }
 
     private static string DescribePower(PowerSnapshot power)

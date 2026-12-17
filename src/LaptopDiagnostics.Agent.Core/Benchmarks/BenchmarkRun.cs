@@ -5,7 +5,7 @@ using LaptopDiagnostics.Contracts;
 
 namespace LaptopDiagnostics.Agent.Core.Benchmarks;
 
-internal sealed record BenchmarkMethod(string Id, string Version, string Unit);
+internal sealed record BenchmarkMethod(string Id, string Version, string Unit, int MinimumValid = Protocol.Required);
 
 internal static class Protocol
 {
@@ -39,7 +39,7 @@ internal sealed class BenchmarkRun(BenchmarkMethod method, BenchmarkContext cont
         double? median = null;
         if (!integrity && status == BenchmarkStatus.Completed)
         {
-            if (values.Length < Protocol.Required)
+            if (values.Length < method.MinimumValid)
             {
                 status = BenchmarkStatus.Failed;
                 reason = BenchmarkReason.TooFewValidTrials;

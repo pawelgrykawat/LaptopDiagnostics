@@ -1,7 +1,21 @@
 namespace LaptopDiagnostics.Contracts;
 
 public enum BenchmarkStatus { Completed, Skipped, Failed, Cancelled }
-public enum BenchmarkReason { ChecksumMismatch, TooFewValidTrials, InsufficientMemory, AllocationFailure, ExecutionError }
+public enum BenchmarkReason
+{
+    ChecksumMismatch, TooFewValidTrials, InsufficientMemory, AllocationFailure, ExecutionError,
+    Disabled, UnsafeVolume, UnknownDisk, UnsupportedBus, InsufficientSpace, InvalidSector,
+    DataMismatch, TimeLimit, IncompleteWrite, AccessDenied
+}
+
+public enum DiskCleanup { NoFile, Removed, Failed }
+public sealed record DiskContext(string Volume, int FileBytes, int BlockBytes, long? FreeBytes = null,
+    string? Model = null, int? BusType = null, int? MediaType = null, int? LogicalSector = null,
+    int? PhysicalSector = null, double? TemperatureBefore = null, double? TemperatureAfter = null,
+    DiskCleanup Cleanup = DiskCleanup.NoFile, TimeSpan PhaseDuration = default)
+{
+    public int? MismatchedBlocks { get; init; }
+}
 public enum MemoryPattern { Zero, Ones, Alternating, Address }
 
 public sealed record PowerSnapshot(byte? ACLineStatus = null, byte? BatteryFlag = null,
@@ -12,7 +26,10 @@ public sealed record PowerSnapshot(byte? ACLineStatus = null, byte? BatteryFlag 
 
 public sealed record BenchmarkContext(DateTimeOffset StartedUtc, string AgentVersion, int Threads,
     int? BufferBytes, PowerSnapshot Power, IReadOnlyList<HardwareReading<double>> Before,
-    IReadOnlyList<HardwareReading<double>> After);
+    IReadOnlyList<HardwareReading<double>> After)
+{
+    public DiskContext? Disk { get; init; }
+}
 
 public sealed record BenchmarkTrial(double Value, TimeSpan Elapsed, BenchmarkReason? Rejection = null)
 {

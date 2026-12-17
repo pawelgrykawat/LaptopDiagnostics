@@ -12,6 +12,10 @@
             <StackPanel x:Name="Confirmation" Visibility="Collapsed" Margin="0,10,0,0">
                 <TextBlock TextWrapping="Wrap" Text="Badanie potrwa około 40–60 sekund. W tym czasie nie korzystaj z komputera. Test obejmuje wyłącznie przydzielony bufor i NIE zastępuje MemTest86." />
                 <TextBlock x:Name="PowerNotice" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4" />
+                <CheckBox x:Name="IncludeDisk" IsChecked="True" Margin="0,4">
+                    <TextBlock x:Name="DiskNotice" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock TextWrapping="Wrap" Text="Przygotowanie i trzy przejścia zapisu to łącznie 4 GiB. Wynik opisuje szybkość chwilową (plik 1 GiB mieści się w pamięci podręcznej SLC wielu SSD), nie ciągłą." Margin="0,0,0,6" />
                 <Button x:Name="StartButton" Click="StartBenchmarks_Click" HorizontalAlignment="Left" Padding="12,3">Rozpocznij pomiar</Button>
             </StackPanel>
             <ProgressBar x:Name="BenchmarkBar" Visibility="Collapsed" Height="8" Margin="0,10,0,0" />

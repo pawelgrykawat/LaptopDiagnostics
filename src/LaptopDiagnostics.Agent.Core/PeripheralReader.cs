@@ -58,7 +58,7 @@ internal sealed class PeripheralReader(ICimSource source)
         return new(new(disks, query.ErrorMessage, query.Problem<bool>(name)), origin);
     }
 
-    private async Task<int?> FindDiskNumberAsync(char drive, CancellationToken token)
+    internal async Task<int?> FindDiskNumberAsync(char drive, CancellationToken token)
     {
         const string name = "MSFT_Partition";
         var query = await CimQuery.ReadAsync(source, name, ["DriveLetter", "DiskNumber"], token, Storage)
