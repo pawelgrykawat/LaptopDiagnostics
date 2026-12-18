@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>LaptopDiagnostics-Web-191d0881-d507-4743-8564-2592390a16bb</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LaptopDiagnostics.Application/LaptopDiagnostics.Application.csproj" />
+    <ProjectReference Include="../LaptopDiagnostics.Infrastructure/LaptopDiagnostics.Infrastructure.csproj" />
+    <ProjectReference Include="../LaptopDiagnostics.Contracts/LaptopDiagnostics.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -10,9 +10,6 @@ public interface IReliabilitySource
     Task<IReadOnlyList<CimRow>> ReadDirectAsync(uint disk, IReadOnlyList<string> fields, CancellationToken token);
 }
 
-public sealed record DiskHealth(PhysicalDisk Disk, HardwareReading<NvmeLog>? Smart,
-    HardwareReading<StorageFields> Storage);
-
 public sealed class DiskHealthReader(INvmeSource native, IReliabilitySource reliability)
 {
     private const string Storage = "MSFT_StorageReliabilityCounter";
@@ -32,7 +29,7 @@ public sealed class DiskHealthReader(INvmeSource native, IReliabilitySource reli
         {
             try
             {
-                smart = await Task.Run(() => NvmeLog.Parse(native.Read(id)), token).ConfigureAwait(false);
+                smart = await Task.Run(() => NvmeParser.Parse(native.Read(id)), token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

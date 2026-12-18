@@ -2,8 +2,6 @@ using LaptopDiagnostics.Contracts;
 
 namespace LaptopDiagnostics.Agent.Core;
 
-public sealed record ThermalZone(string Source, IReadOnlyList<HardwareReading<double>> Samples);
-
 public sealed class ThermalReader(ICimSource source, TimeProvider? clock = null)
 {
     public const string Perf = "Win32_PerfFormattedData_Counters_ThermalZoneInformation";

@@ -23,7 +23,7 @@ public sealed class DiagnosticTests
         foreach (var offset in new[] { 32, 48, 112, 128, 144, 160, 176 })
             BinaryPrimitives.WriteUInt128LittleEndian(page.AsSpan(offset), wide + (uint)n++);
 
-        Assert.True(NvmeLog.Parse(page).TryGetValue(out var log));
+        Assert.True(NvmeParser.Parse(page).TryGetValue(out var log));
         Assert.Equal(CriticalWarning.SpareLow | CriticalWarning.Reliability | CriticalWarning.PersistentMemory, log.Warning);
         Assert.Equal(36.85, log.Celsius.Value);
         Assert.Equal(99, log.Spare);
@@ -45,8 +45,8 @@ public sealed class DiagnosticTests
     {
         byte[] page = new byte[512];
         page[3] = 100;
-        Assert.Equal(ReadingStatus.Failed, NvmeLog.Parse(page[..511]).Status);
-        Assert.Equal(ReadingStatus.NotAvailable, NvmeLog.Parse(page).Value!.Celsius.Status);
+        Assert.Equal(ReadingStatus.Failed, NvmeParser.Parse(page[..511]).Status);
+        Assert.Equal(ReadingStatus.NotAvailable, NvmeParser.Parse(page).Value!.Celsius.Status);
     }
 
     [Fact]

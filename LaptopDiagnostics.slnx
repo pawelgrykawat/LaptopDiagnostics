@@ -3,4 +3,10 @@
   <Project Path="src/LaptopDiagnostics.Agent/LaptopDiagnostics.Agent.csproj" />
   <Project Path="src/LaptopDiagnostics.Contracts/LaptopDiagnostics.Contracts.csproj" />
   <Project Path="tests/LaptopDiagnostics.Agent.Tests/LaptopDiagnostics.Agent.Tests.csproj" />
+  <Project Path="src/LaptopDiagnostics.Domain/LaptopDiagnostics.Domain.csproj" />
+  <Project Path="src/LaptopDiagnostics.Application/LaptopDiagnostics.Application.csproj" />
+  <Project Path="src/LaptopDiagnostics.Infrastructure/LaptopDiagnostics.Infrastructure.csproj" />
+  <Project Path="src/LaptopDiagnostics.Web/LaptopDiagnostics.Web.csproj" />
+  <Project Path="tests/LaptopDiagnostics.UnitTests/LaptopDiagnostics.UnitTests.csproj" />
+  <Project Path="tests/LaptopDiagnostics.IntegrationTests/LaptopDiagnostics.IntegrationTests.csproj" />
 </Solution>

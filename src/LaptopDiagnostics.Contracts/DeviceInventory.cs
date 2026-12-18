@@ -1,6 +1,4 @@
-using LaptopDiagnostics.Contracts;
-
-namespace LaptopDiagnostics.Agent.Core;
+namespace LaptopDiagnostics.Contracts;
 
 public sealed record DeviceInventory(
     SystemIdentity Device, DeviceIdentifiers Identifiers, WindowsDetails Windows,

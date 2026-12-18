@@ -2,16 +2,6 @@ using LaptopDiagnostics.Contracts;
 
 namespace LaptopDiagnostics.Agent.Core;
 
-public sealed record Battery(
-    HardwareReading<string> Manufacturer, HardwareReading<string> DeviceName, HardwareReading<string> Chemistry,
-    HardwareReading<int> Design, HardwareReading<int> Full, HardwareReading<int> Remaining,
-    HardwareReading<bool> Relative, HardwareReading<double> Health, HardwareReading<int> Cycles,
-    HardwareReading<int> Voltage, HardwareReading<bool> Online, HardwareReading<bool> Charging,
-    HardwareReading<bool> Discharging);
-
-public sealed record BatteryReport(IReadOnlyList<Battery> Batteries, IReadOnlyList<HardwareReading<int>> Estimates,
-    IReadOnlyList<HardwareReading<bool>> Problems);
-
 public sealed class BatteryReader(ICimSource source)
 {
     private const string Static = "BatteryStaticData", Full = "BatteryFullChargedCapacity",

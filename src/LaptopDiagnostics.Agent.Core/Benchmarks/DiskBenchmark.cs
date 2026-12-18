@@ -57,7 +57,7 @@ public sealed class DiskBenchmark
         if (nvme == null || target.Context.BusType != 17 || target.Number == null) return null;
         try
         {
-            var reading = NvmeLog.Parse(nvme.Read(target.Number.Value)).Value?.Celsius;
+            var reading = NvmeParser.Parse(nvme.Read(target.Number.Value)).Value?.Celsius;
             return reading != null && reading.TryGetValue(out double c) ? c : null;
         }
         catch (Exception) { return null; }

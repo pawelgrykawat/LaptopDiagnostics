@@ -1,3 +1,4 @@
+using LaptopDiagnostics.Contracts;
 namespace LaptopDiagnostics.Agent.Core;
 
 public sealed class SystemIdentityReader(ICimSource source)

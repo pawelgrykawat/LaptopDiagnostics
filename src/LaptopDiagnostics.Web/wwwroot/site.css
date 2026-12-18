@@ -1,0 +1,6 @@
+body { background: #f5f7fb; color: #172941; }
+header { background: #132945; color: white; }
+header svg { color: #59dfcb; flex-shrink: 0; }
+.container { max-width: 820px; }
+.badge { font-size: .9rem; }
+.badge::before { content: ""; display: inline-block; margin-right: .5em; width: .55em; height: .55em; background: currentColor; border-radius: 50%; }

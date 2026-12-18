@@ -21,6 +21,7 @@ public partial class MainWindow
         PowerNotice.Text = DescribePower(power) + (power.ACLineStatus == 0
             ? "\nWyniki na baterii nie są porównywalne z wynikami przy zasilaczu" : "");
         Confirmation.Visibility = Visibility.Visible;
+        SaveReportButton.IsEnabled = false;
         CancelButton.IsEnabled = true;
         ReadButton.IsEnabled = BenchmarkButton.IsEnabled = false;
     }
@@ -43,6 +44,7 @@ public partial class MainWindow
         BenchmarkBar.Visibility = Visibility.Visible;
         BenchmarkBar.Value = 0;
         BenchmarkOutput.Text = "";
+        lastBenchmarks = [];
         var watch = Stopwatch.StartNew();
         bool includeDisk = IncludeDisk.IsChecked == true;
         var progress = new Progress<BenchmarkProgress>(phase =>
@@ -63,11 +65,12 @@ public partial class MainWindow
         });
         try
         {
-            string version = typeof(MainWindow).Assembly.GetName().Version!.ToString();
+            string version = AgentVersion;
             var suite = new BenchmarkSuite(version, new ThermalReader(new WmiCimSource()));
             lastBenchmarks = await suite.RunAsync(progress, cancellation.Token);
             var disks = await DiskBenchmark.RunAsync(version, includeDisk, confirmedVolume, progress, cancellation.Token);
             lastBenchmarks = [.. lastBenchmarks, .. disks];
+            session.SetBenchmarks(new(BenchmarkRunStatus.Recorded, lastBenchmarks));
             watch.Stop();
             BenchmarkOutput.Text = string.Join("\n\n", lastBenchmarks.TakeWhile(r => r.Context.Disk == null).Select(DescribeResult)) +
                 "\n\nTest obejmuje wyłącznie przydzielony bufor i NIE zastępuje MemTest86.\n\n" + DescribeDisk(disks);
@@ -79,11 +82,13 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
+            session.SetBenchmarks(new(BenchmarkRunStatus.Failed, lastBenchmarks));
             ReadStatus.Text = $"Błąd pomiaru: {ex.Message}";
         }
         finally
         {
             activeRead = null;
+            SaveReportButton.IsEnabled = session.CanSave;
             BenchmarkButton.IsEnabled = ReadButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             BenchmarkBar.Visibility = Visibility.Collapsed;

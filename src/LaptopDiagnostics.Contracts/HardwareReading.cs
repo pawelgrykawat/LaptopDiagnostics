@@ -8,8 +8,9 @@ public enum ReadingFailureReason
 
 public sealed class HardwareReading<T> where T : notnull
 {
-    private HardwareReading(ReadingStatus status, string source, T? value, string? rawValue, string? errorMessage,
-        ReadingFailureReason? failureReason = null, NotAvailableReason? unavailable = null,
+    [System.Text.Json.Serialization.JsonConstructor]
+    internal HardwareReading(ReadingStatus status, string source, T? value, string? rawValue, string? errorMessage,
+        ReadingFailureReason? failureReason = null, NotAvailableReason? unavailableReason = null,
         QualityReason qualityReason = QualityReason.None)
     {
         Status = status;
@@ -18,7 +19,7 @@ public sealed class HardwareReading<T> where T : notnull
         RawValue = rawValue;
         ErrorMessage = errorMessage;
         FailureReason = failureReason;
-        UnavailableReason = unavailable;
+        UnavailableReason = unavailableReason;
         QualityReason = qualityReason;
     }
 
@@ -51,7 +52,7 @@ public sealed class HardwareReading<T> where T : notnull
 
     public static HardwareReading<T> NotAvailable(string source, string? rawValue = null,
         NotAvailableReason reason = NotAvailableReason.MissingValue) =>
-        new(ReadingStatus.NotAvailable, source, default, rawValue, null, unavailable: reason);
+        new(ReadingStatus.NotAvailable, source, default, rawValue, null, unavailableReason: reason);
 
     public static HardwareReading<T> Failed(string source, string errorMessage,
         ReadingFailureReason reason = ReadingFailureReason.TechnicalError) =>

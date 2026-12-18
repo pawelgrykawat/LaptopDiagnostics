@@ -1,3 +1,4 @@
+using LaptopDiagnostics.Contracts;
 using System.Globalization;
 
 namespace LaptopDiagnostics.Agent.Core;

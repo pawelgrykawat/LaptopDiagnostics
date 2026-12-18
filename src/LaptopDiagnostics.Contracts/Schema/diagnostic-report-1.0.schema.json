@@ -1,0 +1,5201 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "reportId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "dotNetVersion": {
+          "type": "string"
+        },
+        "processArchitecture": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "dotNetVersion",
+        "processArchitecture"
+      ]
+    },
+    "runContext": {
+      "type": "object",
+      "properties": {
+        "isAdministrator": {
+          "type": "boolean"
+        },
+        "agentMedium": {
+          "enum": [
+            "Usb",
+            "Internal",
+            "Network",
+            "Unknown"
+          ]
+        }
+      },
+      "required": [
+        "isAdministrator",
+        "agentMedium"
+      ]
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "object",
+          "properties": {
+            "manufacturer": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "model": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "systemFamily": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            }
+          },
+          "required": [
+            "manufacturer",
+            "model",
+            "systemFamily"
+          ]
+        },
+        "identifiers": {
+          "type": "object",
+          "properties": {
+            "serialNumber": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "smbiosUuid": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            }
+          },
+          "required": [
+            "serialNumber",
+            "smbiosUuid"
+          ]
+        },
+        "windows": {
+          "type": "object",
+          "properties": {
+            "caption": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "buildNumber": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "osArchitecture": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            }
+          },
+          "required": [
+            "caption",
+            "version",
+            "buildNumber",
+            "osArchitecture"
+          ]
+        },
+        "processors": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "manufacturer": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "numberOfCores": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "numberOfLogicalProcessors": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "maxClockSpeed": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "manufacturer",
+                  "numberOfCores",
+                  "numberOfLogicalProcessors",
+                  "maxClockSpeed"
+                ]
+              }
+            },
+            "errorMessage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "problem": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ],
+              "default": null
+            },
+            "status": {
+              "enum": [
+                "NotAvailable",
+                "Ok",
+                "Failed",
+                "AccessDenied"
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "errorMessage"
+          ]
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "modules": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "capacity": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "bytes": {
+                                "type": "string",
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              }
+                            },
+                            "required": [
+                              "bytes"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "deviceLocator": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "bankLabel": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "configuredClockSpeed": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "speed": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "manufacturer": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "partNumber": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "smbiosMemoryType": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "capacity",
+                      "deviceLocator",
+                      "bankLabel",
+                      "configuredClockSpeed",
+                      "speed",
+                      "manufacturer",
+                      "partNumber",
+                      "smbiosMemoryType"
+                    ]
+                  }
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "problem": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "enum": [
+                        "NotAvailable",
+                        "Ok",
+                        "Failed",
+                        "AccessDenied"
+                      ]
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "rawValue": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "errorMessage": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "failureReason": {
+                      "enum": [
+                        "TechnicalError",
+                        "MissingInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "unavailableReason": {
+                      "enum": [
+                        "MissingValue",
+                        "NoInstance",
+                        "SourceNotSupported",
+                        "Excluded",
+                        "CyclesNotReported",
+                        "EmptyCounters",
+                        "AmbiguousInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "qualityReason": {
+                      "type": "string",
+                      "default": "None"
+                    },
+                    "quality": {
+                      "enum": [
+                        "Normal",
+                        "Suspect"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "status",
+                    "source",
+                    "rawValue",
+                    "errorMessage"
+                  ],
+                  "default": null
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                }
+              },
+              "required": [
+                "items",
+                "errorMessage"
+              ]
+            },
+            "moduleTotal": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "$ref": "#/properties/inventory/properties/memory/properties/modules/properties/items/items/properties/capacity/properties/value"
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            },
+            "partialModuleTotal": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "bytes": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              },
+              "required": [
+                "bytes"
+              ]
+            },
+            "systemVisible": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "$ref": "#/properties/inventory/properties/memory/properties/modules/properties/items/items/properties/capacity/properties/value"
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ]
+            }
+          },
+          "required": [
+            "modules",
+            "moduleTotal",
+            "partialModuleTotal",
+            "systemVisible"
+          ]
+        },
+        "graphics": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "adapterCompatibility": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "driverVersion": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "pnpDeviceId": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "videoProcessor": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "Physical",
+                      "VirtualOrSoftware",
+                      "Undetermined"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "adapterCompatibility",
+                  "driverVersion",
+                  "pnpDeviceId",
+                  "videoProcessor",
+                  "kind"
+                ]
+              }
+            },
+            "errorMessage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "problem": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "rawValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failureReason": {
+                  "enum": [
+                    "TechnicalError",
+                    "MissingInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "unavailableReason": {
+                  "enum": [
+                    "MissingValue",
+                    "NoInstance",
+                    "SourceNotSupported",
+                    "Excluded",
+                    "CyclesNotReported",
+                    "EmptyCounters",
+                    "AmbiguousInstance",
+                    null
+                  ],
+                  "default": null
+                },
+                "qualityReason": {
+                  "type": "string",
+                  "default": "None"
+                },
+                "quality": {
+                  "enum": [
+                    "Normal",
+                    "Suspect"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "status",
+                "source",
+                "rawValue",
+                "errorMessage"
+              ],
+              "default": null
+            },
+            "status": {
+              "enum": [
+                "NotAvailable",
+                "Ok",
+                "Failed",
+                "AccessDenied"
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "errorMessage"
+          ]
+        },
+        "disks": {
+          "type": "object",
+          "properties": {
+            "disks": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "deviceId": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "friendlyName": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "model": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "mediaType": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "busType": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "size": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "$ref": "#/properties/inventory/properties/memory/properties/modules/properties/items/items/properties/capacity/properties/value"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "healthStatus": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "role": {
+                        "enum": [
+                          "Internal",
+                          "ExternalUsb",
+                          "AgentDisk",
+                          "Undetermined"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "deviceId",
+                      "friendlyName",
+                      "model",
+                      "mediaType",
+                      "busType",
+                      "size",
+                      "healthStatus",
+                      "role"
+                    ]
+                  }
+                },
+                "errorMessage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "problem": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "enum": [
+                        "NotAvailable",
+                        "Ok",
+                        "Failed",
+                        "AccessDenied"
+                      ]
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "rawValue": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "errorMessage": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "failureReason": {
+                      "enum": [
+                        "TechnicalError",
+                        "MissingInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "unavailableReason": {
+                      "enum": [
+                        "MissingValue",
+                        "NoInstance",
+                        "SourceNotSupported",
+                        "Excluded",
+                        "CyclesNotReported",
+                        "EmptyCounters",
+                        "AmbiguousInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "qualityReason": {
+                      "type": "string",
+                      "default": "None"
+                    },
+                    "quality": {
+                      "enum": [
+                        "Normal",
+                        "Suspect"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "status",
+                    "source",
+                    "rawValue",
+                    "errorMessage"
+                  ],
+                  "default": null
+                },
+                "status": {
+                  "enum": [
+                    "NotAvailable",
+                    "Ok",
+                    "Failed",
+                    "AccessDenied"
+                  ]
+                }
+              },
+              "required": [
+                "items",
+                "errorMessage"
+              ]
+            },
+            "agentDisk": {
+              "enum": [
+                "Identified",
+                "NotApplicable",
+                "Undetermined"
+              ]
+            }
+          },
+          "required": [
+            "disks",
+            "agentDisk"
+          ]
+        }
+      },
+      "required": [
+        "device",
+        "identifiers",
+        "windows",
+        "processors",
+        "memory",
+        "graphics",
+        "disks"
+      ]
+    },
+    "diagnostics": {
+      "type": "object",
+      "properties": {
+        "battery": {
+          "type": "object",
+          "properties": {
+            "batteries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "manufacturer": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "deviceName": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "chemistry": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "full": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "remaining": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "relative": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "health": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "number"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "cycles": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "voltage": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "online": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "charging": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  },
+                  "discharging": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "enum": [
+                          "NotAvailable",
+                          "Ok",
+                          "Failed",
+                          "AccessDenied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "rawValue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "errorMessage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "failureReason": {
+                        "enum": [
+                          "TechnicalError",
+                          "MissingInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "unavailableReason": {
+                        "enum": [
+                          "MissingValue",
+                          "NoInstance",
+                          "SourceNotSupported",
+                          "Excluded",
+                          "CyclesNotReported",
+                          "EmptyCounters",
+                          "AmbiguousInstance",
+                          null
+                        ],
+                        "default": null
+                      },
+                      "qualityReason": {
+                        "type": "string",
+                        "default": "None"
+                      },
+                      "quality": {
+                        "enum": [
+                          "Normal",
+                          "Suspect"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "status",
+                      "source",
+                      "rawValue",
+                      "errorMessage"
+                    ]
+                  }
+                },
+                "required": [
+                  "manufacturer",
+                  "deviceName",
+                  "chemistry",
+                  "design",
+                  "full",
+                  "remaining",
+                  "relative",
+                  "health",
+                  "cycles",
+                  "voltage",
+                  "online",
+                  "charging",
+                  "discharging"
+                ]
+              }
+            },
+            "estimates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "enum": [
+                      "NotAvailable",
+                      "Ok",
+                      "Failed",
+                      "AccessDenied"
+                    ]
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "rawValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "errorMessage": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failureReason": {
+                    "enum": [
+                      "TechnicalError",
+                      "MissingInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "unavailableReason": {
+                    "enum": [
+                      "MissingValue",
+                      "NoInstance",
+                      "SourceNotSupported",
+                      "Excluded",
+                      "CyclesNotReported",
+                      "EmptyCounters",
+                      "AmbiguousInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "qualityReason": {
+                    "type": "string",
+                    "default": "None"
+                  },
+                  "quality": {
+                    "enum": [
+                      "Normal",
+                      "Suspect"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "source",
+                  "rawValue",
+                  "errorMessage"
+                ]
+              }
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "enum": [
+                      "NotAvailable",
+                      "Ok",
+                      "Failed",
+                      "AccessDenied"
+                    ]
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "rawValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "errorMessage": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failureReason": {
+                    "enum": [
+                      "TechnicalError",
+                      "MissingInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "unavailableReason": {
+                    "enum": [
+                      "MissingValue",
+                      "NoInstance",
+                      "SourceNotSupported",
+                      "Excluded",
+                      "CyclesNotReported",
+                      "EmptyCounters",
+                      "AmbiguousInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "qualityReason": {
+                    "type": "string",
+                    "default": "None"
+                  },
+                  "quality": {
+                    "enum": [
+                      "Normal",
+                      "Suspect"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "source",
+                  "rawValue",
+                  "errorMessage"
+                ]
+              }
+            }
+          },
+          "required": [
+            "batteries",
+            "estimates",
+            "problems"
+          ]
+        },
+        "diskHealth": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "disk": {
+                "type": "object",
+                "properties": {
+                  "deviceId": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/deviceId"
+                  },
+                  "friendlyName": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/friendlyName"
+                  },
+                  "model": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/model"
+                  },
+                  "mediaType": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/mediaType"
+                  },
+                  "busType": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/busType"
+                  },
+                  "size": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/size"
+                  },
+                  "healthStatus": {
+                    "$ref": "#/properties/inventory/properties/disks/properties/disks/properties/items/items/properties/healthStatus"
+                  },
+                  "role": {
+                    "enum": [
+                      "Internal",
+                      "ExternalUsb",
+                      "AgentDisk",
+                      "Undetermined"
+                    ]
+                  }
+                },
+                "required": [
+                  "deviceId",
+                  "friendlyName",
+                  "model",
+                  "mediaType",
+                  "busType",
+                  "size",
+                  "healthStatus",
+                  "role"
+                ]
+              },
+              "smart": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "value": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "warning": {
+                        "type": "string"
+                      },
+                      "celsius": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "enum": [
+                              "NotAvailable",
+                              "Ok",
+                              "Failed",
+                              "AccessDenied"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rawValue": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errorMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "failureReason": {
+                            "enum": [
+                              "TechnicalError",
+                              "MissingInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "unavailableReason": {
+                            "enum": [
+                              "MissingValue",
+                              "NoInstance",
+                              "SourceNotSupported",
+                              "Excluded",
+                              "CyclesNotReported",
+                              "EmptyCounters",
+                              "AmbiguousInstance",
+                              null
+                            ],
+                            "default": null
+                          },
+                          "qualityReason": {
+                            "type": "string",
+                            "default": "None"
+                          },
+                          "quality": {
+                            "enum": [
+                              "Normal",
+                              "Suspect"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "status",
+                          "source",
+                          "rawValue",
+                          "errorMessage"
+                        ]
+                      },
+                      "spare": {
+                        "type": "integer"
+                      },
+                      "spareThreshold": {
+                        "type": "integer"
+                      },
+                      "used": {
+                        "type": "integer"
+                      },
+                      "read": {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "bytes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        }
+                      },
+                      "written": {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "bytes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        }
+                      },
+                      "hours": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "cycles": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "unsafeShutdowns": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "mediaErrors": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "errorEntries": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      }
+                    },
+                    "required": [
+                      "warning",
+                      "celsius",
+                      "spare",
+                      "spareThreshold",
+                      "used",
+                      "read",
+                      "written",
+                      "hours",
+                      "cycles",
+                      "unsafeShutdowns",
+                      "mediaErrors",
+                      "errorEntries"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "NotAvailable",
+                      "Ok",
+                      "Failed",
+                      "AccessDenied"
+                    ]
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "rawValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "errorMessage": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failureReason": {
+                    "enum": [
+                      "TechnicalError",
+                      "MissingInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "unavailableReason": {
+                    "enum": [
+                      "MissingValue",
+                      "NoInstance",
+                      "SourceNotSupported",
+                      "Excluded",
+                      "CyclesNotReported",
+                      "EmptyCounters",
+                      "AmbiguousInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "qualityReason": {
+                    "type": "string",
+                    "default": "None"
+                  },
+                  "quality": {
+                    "enum": [
+                      "Normal",
+                      "Suspect"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "source",
+                  "rawValue",
+                  "errorMessage"
+                ]
+              },
+              "storage": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "status": {
+                          "enum": [
+                            "NotAvailable",
+                            "Ok",
+                            "Failed",
+                            "AccessDenied"
+                          ]
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "rawValue": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "errorMessage": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "failureReason": {
+                          "enum": [
+                            "TechnicalError",
+                            "MissingInstance",
+                            null
+                          ],
+                          "default": null
+                        },
+                        "unavailableReason": {
+                          "enum": [
+                            "MissingValue",
+                            "NoInstance",
+                            "SourceNotSupported",
+                            "Excluded",
+                            "CyclesNotReported",
+                            "EmptyCounters",
+                            "AmbiguousInstance",
+                            null
+                          ],
+                          "default": null
+                        },
+                        "qualityReason": {
+                          "type": "string",
+                          "default": "None"
+                        },
+                        "quality": {
+                          "enum": [
+                            "Normal",
+                            "Suspect"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "status",
+                        "source",
+                        "rawValue",
+                        "errorMessage"
+                      ]
+                    }
+                  },
+                  "status": {
+                    "enum": [
+                      "NotAvailable",
+                      "Ok",
+                      "Failed",
+                      "AccessDenied"
+                    ]
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "rawValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "errorMessage": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failureReason": {
+                    "enum": [
+                      "TechnicalError",
+                      "MissingInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "unavailableReason": {
+                    "enum": [
+                      "MissingValue",
+                      "NoInstance",
+                      "SourceNotSupported",
+                      "Excluded",
+                      "CyclesNotReported",
+                      "EmptyCounters",
+                      "AmbiguousInstance",
+                      null
+                    ],
+                    "default": null
+                  },
+                  "qualityReason": {
+                    "type": "string",
+                    "default": "None"
+                  },
+                  "quality": {
+                    "enum": [
+                      "Normal",
+                      "Suspect"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "source",
+                  "rawValue",
+                  "errorMessage"
+                ]
+              }
+            },
+            "required": [
+              "disk",
+              "smart",
+              "storage"
+            ]
+          }
+        },
+        "temperatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "samples": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "enum": [
+                        "NotAvailable",
+                        "Ok",
+                        "Failed",
+                        "AccessDenied"
+                      ]
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "rawValue": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "errorMessage": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "failureReason": {
+                      "enum": [
+                        "TechnicalError",
+                        "MissingInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "unavailableReason": {
+                      "enum": [
+                        "MissingValue",
+                        "NoInstance",
+                        "SourceNotSupported",
+                        "Excluded",
+                        "CyclesNotReported",
+                        "EmptyCounters",
+                        "AmbiguousInstance",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "qualityReason": {
+                      "type": "string",
+                      "default": "None"
+                    },
+                    "quality": {
+                      "enum": [
+                        "Normal",
+                        "Suspect"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "status",
+                    "source",
+                    "rawValue",
+                    "errorMessage"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "source",
+              "samples"
+            ]
+          }
+        }
+      },
+      "required": [
+        "battery",
+        "diskHealth",
+        "temperatures"
+      ]
+    },
+    "benchmarks": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "NotRun",
+            "Recorded",
+            "Failed"
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "methodId": {
+                "type": "string"
+              },
+              "methodVersion": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "startedUtc": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "agentVersion": {
+                    "type": "string"
+                  },
+                  "threads": {
+                    "type": "integer"
+                  },
+                  "bufferBytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "power": {
+                    "type": "object",
+                    "properties": {
+                      "acLineStatus": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "batteryFlag": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "batterySaver": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "scheme": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "uuid",
+                        "default": null
+                      },
+                      "planName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "effectiveOverlayScheme": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "uuid"
+                      }
+                    }
+                  },
+                  "before": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/properties/diagnostics/properties/temperatures/items/properties/samples/items"
+                    }
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/properties/diagnostics/properties/temperatures/items/properties/samples/items"
+                    }
+                  },
+                  "disk": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "volume": {
+                        "type": "string"
+                      },
+                      "fileBytes": {
+                        "type": "integer"
+                      },
+                      "blockBytes": {
+                        "type": "integer"
+                      },
+                      "freeBytes": {
+                        "default": null
+                      },
+                      "model": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "busType": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "mediaType": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "logicalSector": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "physicalSector": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "temperatureBefore": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "temperatureAfter": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "cleanup": {
+                        "enum": [
+                          "NoFile",
+                          "Removed",
+                          "Failed"
+                        ],
+                        "default": "NoFile"
+                      },
+                      "phaseDuration": {
+                        "$comment": "Represents a System.TimeSpan value.",
+                        "type": "string",
+                        "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+                        "default": "00:00:00"
+                      },
+                      "mismatchedBlocks": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "volume",
+                      "fileBytes",
+                      "blockBytes"
+                    ]
+                  }
+                },
+                "required": [
+                  "startedUtc",
+                  "agentVersion",
+                  "threads",
+                  "bufferBytes",
+                  "power",
+                  "before",
+                  "after"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "Completed",
+                  "Skipped",
+                  "Failed",
+                  "Cancelled"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "ChecksumMismatch",
+                  "TooFewValidTrials",
+                  "InsufficientMemory",
+                  "AllocationFailure",
+                  "ExecutionError",
+                  "Disabled",
+                  "UnsafeVolume",
+                  "UnknownDisk",
+                  "UnsupportedBus",
+                  "InsufficientSpace",
+                  "InvalidSector",
+                  "DataMismatch",
+                  "TimeLimit",
+                  "IncompleteWrite",
+                  "AccessDenied",
+                  null
+                ]
+              },
+              "trials": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "elapsed": {
+                      "$comment": "Represents a System.TimeSpan value.",
+                      "type": "string",
+                      "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                    },
+                    "rejection": {
+                      "enum": [
+                        "ChecksumMismatch",
+                        "TooFewValidTrials",
+                        "InsufficientMemory",
+                        "AllocationFailure",
+                        "ExecutionError",
+                        "Disabled",
+                        "UnsafeVolume",
+                        "UnknownDisk",
+                        "UnsupportedBus",
+                        "InsufficientSpace",
+                        "InvalidSector",
+                        "DataMismatch",
+                        "TimeLimit",
+                        "IncompleteWrite",
+                        "AccessDenied",
+                        null
+                      ],
+                      "default": null
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "elapsed"
+                  ]
+                }
+              },
+              "median": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "warmup": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "integerMs": {
+                    "type": "number"
+                  },
+                  "mandelbrotMs": {
+                    "type": "number"
+                  },
+                  "sortMs": {
+                    "type": "number"
+                  },
+                  "totalMs": {
+                    "type": "number"
+                  },
+                  "integerShare": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mandelbrotShare": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "sortShare": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "integerMs",
+                  "mandelbrotMs",
+                  "sortMs"
+                ],
+                "default": null
+              },
+              "checks": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pattern": {
+                      "enum": [
+                        "Zero",
+                        "Ones",
+                        "Alternating",
+                        "Address"
+                      ]
+                    },
+                    "checkedBytes": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)$"
+                    },
+                    "mismatches": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)$"
+                    },
+                    "firstByteOffsets": {
+                      "type": "array"
+                    },
+                    "elapsed": {
+                      "$comment": "Represents a System.TimeSpan value.",
+                      "type": "string",
+                      "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                    }
+                  },
+                  "required": [
+                    "pattern",
+                    "checkedBytes",
+                    "mismatches",
+                    "firstByteOffsets",
+                    "elapsed"
+                  ]
+                },
+                "default": null
+              },
+              "validTrials": {
+                "type": "integer"
+              },
+              "relativeSpread": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "methodId",
+              "methodVersion",
+              "unit",
+              "context",
+              "status",
+              "reason",
+              "trials",
+              "median",
+              "min",
+              "max"
+            ]
+          }
+        }
+      },
+      "required": [
+        "status",
+        "results"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "createdAtUtc",
+    "agent",
+    "runContext",
+    "inventory",
+    "diagnostics",
+    "benchmarks"
+  ]
+}

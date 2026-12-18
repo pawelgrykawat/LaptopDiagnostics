@@ -1,6 +1,4 @@
-using LaptopDiagnostics.Contracts;
-
-namespace LaptopDiagnostics.Agent.Core;
+namespace LaptopDiagnostics.Contracts;
 
 public sealed record SystemIdentity(
     HardwareReading<string> Manufacturer,

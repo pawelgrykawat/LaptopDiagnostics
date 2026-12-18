@@ -1,0 +1,885 @@
+{
+  "schemaVersion": "1.0",
+  "reportId": "00000000-0000-7000-8000-000000000001",
+  "createdAtUtc": "1970-01-01T00:00:00+00:00",
+  "agent": {
+    "version": "0.4.0",
+    "dotNetVersion": "10.0.0",
+    "processArchitecture": "X64"
+  },
+  "runContext": {
+    "isAdministrator": false,
+    "agentMedium": "Unknown"
+  },
+  "inventory": {
+    "device": {
+      "manufacturer": {
+        "value": "Example",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "Example",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "model": {
+        "value": "Model",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "Model",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "systemFamily": {
+        "value": "Family",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "Family",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      }
+    },
+    "identifiers": {
+      "serialNumber": {
+        "value": "SYNTHETIC-001",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "SYNTHETIC-001",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "smbiosUuid": {
+        "value": "12345678-1234-4321-8123-123456789ABC",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "12345678-1234-4321-8123-123456789ABC",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      }
+    },
+    "windows": {
+      "caption": {
+        "value": "Windows",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "Windows",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "version": {
+        "value": "10.0",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "10.0",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "buildNumber": {
+        "value": "12345",
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": "12345",
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "osArchitecture": {
+        "value": null,
+        "status": "Failed",
+        "source": "OS",
+        "rawValue": null,
+        "errorMessage": "Synthetic error",
+        "failureReason": "TechnicalError",
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      }
+    },
+    "processors": {
+      "items": [
+        {
+          "name": {
+            "value": "CPU",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "CPU",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "manufacturer": {
+            "value": "Maker",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Maker",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "numberOfCores": {
+            "value": 4,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "numberOfLogicalProcessors": {
+            "value": 8,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "maxClockSpeed": {
+            "value": 3000,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          }
+        }
+      ],
+      "errorMessage": null,
+      "problem": null,
+      "status": "Ok"
+    },
+    "memory": {
+      "modules": {
+        "items": [
+          {
+            "capacity": {
+              "value": {
+                "bytes": "18446744073709551615"
+              },
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "deviceLocator": {
+              "value": "DIMM",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "DIMM",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "bankLabel": {
+              "value": "A",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "A",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "configuredClockSpeed": {
+              "value": 3200,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "speed": {
+              "value": 3200,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "manufacturer": {
+              "value": "Maker",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "Maker",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "partNumber": {
+              "value": "Part",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "Part",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "smbiosMemoryType": {
+              "value": 26,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            }
+          }
+        ],
+        "errorMessage": null,
+        "problem": null,
+        "status": "Ok"
+      },
+      "moduleTotal": {
+        "value": {
+          "bytes": "18446744073709551615"
+        },
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": null,
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      },
+      "partialModuleTotal": null,
+      "systemVisible": {
+        "value": {
+          "bytes": "18446744073709551615"
+        },
+        "status": "Ok",
+        "source": "Synthetic",
+        "rawValue": null,
+        "errorMessage": null,
+        "failureReason": null,
+        "unavailableReason": null,
+        "qualityReason": "None",
+        "quality": "Normal"
+      }
+    },
+    "graphics": {
+      "items": [
+        {
+          "name": {
+            "value": "GPU",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "GPU",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "adapterCompatibility": {
+            "value": "Maker",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Maker",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "driverVersion": {
+            "value": "1",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "1",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "pnpDeviceId": {
+            "value": "PCI\\TEST",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "PCI\\TEST",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "videoProcessor": {
+            "value": "GPU",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "GPU",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "kind": "Physical"
+        }
+      ],
+      "errorMessage": null,
+      "problem": null,
+      "status": "Ok"
+    },
+    "disks": {
+      "disks": {
+        "items": [
+          {
+            "deviceId": {
+              "value": "0",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "0",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "friendlyName": {
+              "value": "Example",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "Example",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "model": {
+              "value": "SSD",
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": "SSD",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "mediaType": {
+              "value": 4,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "busType": {
+              "value": 17,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "size": {
+              "value": {
+                "bytes": "18446744073709551615"
+              },
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "healthStatus": {
+              "value": 0,
+              "status": "Ok",
+              "source": "Synthetic",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            },
+            "role": "Internal"
+          }
+        ],
+        "errorMessage": null,
+        "problem": null,
+        "status": "Ok"
+      },
+      "agentDisk": "Undetermined"
+    }
+  },
+  "diagnostics": {
+    "battery": {
+      "batteries": [
+        {
+          "manufacturer": {
+            "value": "Example",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Example",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "deviceName": {
+            "value": "Battery",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Battery",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "chemistry": {
+            "value": "Li",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Li",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "design": {
+            "value": 100,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "full": {
+            "value": 90,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "remaining": {
+            "value": 60,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "relative": {
+            "value": false,
+            "status": "AccessDenied",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "health": {
+            "value": 90,
+            "status": "Ok",
+            "source": "Derived",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "cycles": {
+            "value": 0,
+            "status": "NotAvailable",
+            "source": "Battery",
+            "rawValue": "0",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": "CyclesNotReported",
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "voltage": {
+            "value": 12000,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "online": {
+            "value": false,
+            "status": "AccessDenied",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "charging": {
+            "value": false,
+            "status": "AccessDenied",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "discharging": {
+            "value": false,
+            "status": "AccessDenied",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          }
+        }
+      ],
+      "estimates": [
+        {
+          "value": 70,
+          "status": "Ok",
+          "source": "Synthetic",
+          "rawValue": null,
+          "errorMessage": null,
+          "failureReason": null,
+          "unavailableReason": null,
+          "qualityReason": "None",
+          "quality": "Normal"
+        }
+      ],
+      "problems": [
+        {
+          "value": false,
+          "status": "AccessDenied",
+          "source": "Synthetic",
+          "rawValue": null,
+          "errorMessage": null,
+          "failureReason": null,
+          "unavailableReason": null,
+          "qualityReason": "None",
+          "quality": "Normal"
+        }
+      ]
+    },
+    "diskHealth": [
+      {
+        "disk": {
+          "deviceId": {
+            "value": "0",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "0",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "friendlyName": {
+            "value": "Example",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "Example",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "model": {
+            "value": "SSD",
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": "SSD",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "mediaType": {
+            "value": 4,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "busType": {
+            "value": 17,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "size": {
+            "value": {
+              "bytes": "18446744073709551615"
+            },
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "healthStatus": {
+            "value": 0,
+            "status": "Ok",
+            "source": "Synthetic",
+            "rawValue": null,
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "None",
+            "quality": "Normal"
+          },
+          "role": "Internal"
+        },
+        "smart": {
+          "value": {
+            "warning": "SpareLow, Temperature",
+            "celsius": {
+              "value": 27.8,
+              "status": "Ok",
+              "source": "Test",
+              "rawValue": "3010",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "ConstantOverSamples",
+              "quality": "Suspect"
+            },
+            "spare": 9,
+            "spareThreshold": 10,
+            "used": 2,
+            "read": {
+              "count": "340282366920938463463374607431768211455",
+              "bytes": null
+            },
+            "written": {
+              "count": "123",
+              "bytes": "62976000"
+            },
+            "hours": "340282366920938463463374607431768211455",
+            "cycles": "2",
+            "unsafeShutdowns": "1",
+            "mediaErrors": "0",
+            "errorEntries": "0"
+          },
+          "status": "Ok",
+          "source": "NVMe",
+          "rawValue": null,
+          "errorMessage": null,
+          "failureReason": null,
+          "unavailableReason": null,
+          "qualityReason": "None",
+          "quality": "Normal"
+        },
+        "storage": {
+          "value": {
+            "Wear": {
+              "value": "2",
+              "status": "Ok",
+              "source": "Wear",
+              "rawValue": null,
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "None",
+              "quality": "Normal"
+            }
+          },
+          "status": "Ok",
+          "source": "Storage",
+          "rawValue": null,
+          "errorMessage": null,
+          "failureReason": null,
+          "unavailableReason": null,
+          "qualityReason": "None",
+          "quality": "Normal"
+        }
+      }
+    ],
+    "temperatures": [
+      {
+        "source": "ACPI",
+        "samples": [
+          {
+            "value": 27.8,
+            "status": "Ok",
+            "source": "Test",
+            "rawValue": "3010",
+            "errorMessage": null,
+            "failureReason": null,
+            "unavailableReason": null,
+            "qualityReason": "ConstantOverSamples",
+            "quality": "Suspect"
+          }
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "status": "Recorded",
+    "results": [
+      {
+        "methodId": "DISK-SR",
+        "methodVersion": "1.1",
+        "unit": "MB/s",
+        "context": {
+          "startedUtc": "1970-01-01T00:00:00+00:00",
+          "agentVersion": "0.4.0",
+          "threads": 1,
+          "bufferBytes": null,
+          "power": {
+            "acLineStatus": 1,
+            "batteryFlag": null,
+            "batterySaver": null,
+            "scheme": null,
+            "planName": null,
+            "effectiveOverlayScheme": null
+          },
+          "before": [
+            {
+              "value": 27.8,
+              "status": "Ok",
+              "source": "Test",
+              "rawValue": "3010",
+              "errorMessage": null,
+              "failureReason": null,
+              "unavailableReason": null,
+              "qualityReason": "ConstantOverSamples",
+              "quality": "Suspect"
+            }
+          ],
+          "after": [],
+          "disk": {
+            "volume": "C:",
+            "fileBytes": 1073741824,
+            "blockBytes": 1048576,
+            "freeBytes": null,
+            "model": null,
+            "busType": null,
+            "mediaType": null,
+            "logicalSector": null,
+            "physicalSector": null,
+            "temperatureBefore": null,
+            "temperatureAfter": null,
+            "cleanup": "Removed",
+            "phaseDuration": "00:00:00",
+            "mismatchedBlocks": null
+          }
+        },
+        "status": "Completed",
+        "reason": null,
+        "trials": [
+          {
+            "value": 1000,
+            "elapsed": "00:00:01",
+            "rejection": null,
+            "valid": true
+          }
+        ],
+        "median": 1000,
+        "min": 1000,
+        "max": 1000,
+        "warmup": null,
+        "checks": null,
+        "validTrials": 1,
+        "relativeSpread": 0
+      }
+    ]
+  }
+}

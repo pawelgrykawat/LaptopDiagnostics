@@ -1,3 +1,4 @@
+using LaptopDiagnostics.Contracts;
 using System.Windows;
 using LaptopDiagnostics.Agent.Core;
 using System.Security.Principal;
@@ -7,19 +8,27 @@ namespace LaptopDiagnostics.Agent;
 public partial class MainWindow : Window
 {
     private CancellationTokenSource? activeRead;
+    private readonly ReportSession session;
+    private readonly bool network;
+    private static string AgentVersion => typeof(MainWindow).Assembly.GetName().Version!.ToString(3);
 
     public MainWindow()
     {
         InitializeComponent();
         using var identity = WindowsIdentity.GetCurrent();
-        Privileges.Text = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)
-            ? "Administrator: tak" : "Administrator: nie";
+        bool admin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        Privileges.Text = admin ? "Administrator: tak" : "Administrator: nie";
+        network = IsNetwork(AppContext.BaseDirectory);
+        session = new(new(AgentVersion, Environment.Version.ToString(),
+            System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString()), admin, network);
     }
 
     private async void ReadDevice_Click(object sender, RoutedEventArgs e)
     {
         using var cancellation = new CancellationTokenSource();
         activeRead = cancellation;
+        session.BeginRead();
+        SaveReportButton.IsEnabled = false;
         ReadButton.IsEnabled = false;
         BenchmarkButton.IsEnabled = false;
         CancelButton.IsEnabled = true;
@@ -48,7 +57,8 @@ public partial class MainWindow : Window
             MemoryResult.Text = report.FormatMemory(inventory.Memory);
             GraphicsResult.Text = report.FormatGraphics(inventory.Graphics);
             DisksResult.Text = report.FormatDisks(inventory.Disks);
-            BatteryResult.Text = report.Batteries(await new BatteryReader(source).ReadAsync(cancellation.Token));
+            var battery = await new BatteryReader(source).ReadAsync(cancellation.Token);
+            BatteryResult.Text = report.Batteries(battery);
             var reader = new DiskHealthReader(new WindowsNvmeSource(), source);
             var results = new List<DiskHealth>();
             foreach (var disk in inventory.Disks.Disks.Items)
@@ -59,7 +69,10 @@ public partial class MainWindow : Window
                 if (activeRead == cancellation && !cancellation.IsCancellationRequested)
                     ReadStatus.Text = $"Strefy termiczne ACPI — próbka {sample}/3";
             });
-            ThermalResult.Text = report.Temperatures(await new ThermalReader(source).ReadAsync(progress, cancellation.Token));
+            var temperatures = await new ThermalReader(source).ReadAsync(progress, cancellation.Token);
+            ThermalResult.Text = report.Temperatures(temperatures);
+            session.SetDevice(inventory, new(battery, results, temperatures));
+            SaveReportButton.IsEnabled = true;
             ReadStatus.Text = "Odczyt zakończony.";
         }
         catch (OperationCanceledException)
@@ -83,6 +96,7 @@ public partial class MainWindow : Window
         if (Confirmation.IsVisible)
         {
             Confirmation.Visibility = Visibility.Collapsed;
+            SaveReportButton.IsEnabled = session.CanSave;
             ReadButton.IsEnabled = BenchmarkButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             return;
