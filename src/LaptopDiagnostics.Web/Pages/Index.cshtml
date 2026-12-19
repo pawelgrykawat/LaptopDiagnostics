@@ -1,51 +1,30 @@
 @page
 @model LaptopDiagnostics.Web.Pages.IndexModel
 @{
+    ViewData["Title"] = "Start";
     bool online = Model.Result.IsAvailable;
 }
-<!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>LaptopDiagnostics — system główny</title>
-    <link rel="stylesheet" href="/lib/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="/site.css">
-</head>
-<body>
-    <header>
-        <div class="container d-flex align-items-center gap-3 py-3">
-            <svg width="36" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="4" y="3" width="28" height="21" rx="3" />
-                <path d="M1 28H35M8 14H13L16 9L20 19L23 14H28" />
-            </svg>
-            <h1 class="h5 mb-0">LaptopDiagnostics — system główny</h1>
-        </div>
-    </header>
-    <main class="container py-5">
-        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-            <h2 class="fw-semibold mb-0">Stan systemu</h2>
-            <a class="btn btn-primary" href="/Import">Import raportu</a>
-        </div>
-        <section class="bg-white border rounded-4 p-4 shadow-sm" aria-labelledby="db">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <h3 id="db" class="h5 fw-semibold mb-0">Baza danych PostgreSQL</h3>
-                <span class="badge rounded-pill px-3 py-2 @(online ? "text-success-emphasis bg-success-subtle" : "text-danger-emphasis bg-danger-subtle")">
-                    @(online ? "Dostępna" : "Niedostępna")
-                </span>
-            </div>
-            <p class="text-secondary my-3">
-                @if (online)
-                {
-                    <span>Wersja serwera PostgreSQL @Model.Result.ServerVersion</span>
-                }
-                else
-                {
-                    <span>@Model.StatusDescription</span>
-                }
-            </p>
-            <a class="btn btn-outline-primary" href="/">Sprawdź ponownie</a>
-        </section>
-    </main>
-</body>
-</html>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="h2 fw-semibold mb-0">Stan systemu</h1>
+    <div><a class="btn btn-outline-primary" asp-page="/Devices">Przeglądaj urządzenia</a>
+        <a class="btn btn-primary" href="/Import">Import raportu</a></div>
+</div>
+<section class="bg-white border rounded-4 p-4 shadow-sm" aria-labelledby="db">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <h3 id="db" class="h5 fw-semibold mb-0">Baza danych PostgreSQL</h3>
+        <span class="badge rounded-pill px-3 py-2 @(online ? "text-success-emphasis bg-success-subtle" : "text-danger-emphasis bg-danger-subtle")">
+            @(online ? "Dostępna" : "Niedostępna")
+        </span>
+    </div>
+    <p class="text-secondary my-3">
+        @if (online)
+        {
+            <span>Wersja serwera PostgreSQL @Model.Result.ServerVersion</span>
+        }
+        else
+        {
+            <span>@Model.StatusDescription</span>
+        }
+    </p>
+    <a class="btn btn-outline-primary" href="/">Sprawdź ponownie</a>
+</section>

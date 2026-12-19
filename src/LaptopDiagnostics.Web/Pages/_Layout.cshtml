@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] — LaptopDiagnostics</title>
+    <link rel="stylesheet" href="/lib/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header>
+    <div class="container py-3">
+        <div class="h5 mb-0">LaptopDiagnostics — system główny</div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <nav class="d-flex align-items-center flex-wrap gap-3 pt-3">
+                <a class="text-white" asp-page="/Index">Start</a>
+                <a class="text-white" asp-page="/Devices">Urządzenia</a>
+                <a class="text-white" asp-page="/Review" asp-route-id="">Do weryfikacji</a>
+                <a class="text-white" asp-page="/Import">Import raportu</a>
+                <a class="text-white" asp-page="/Profile">Mój profil</a>
+                @if (User.IsInRole(AccountRules.Admin))
+                {
+                    <a class="text-white" asp-page="/Admin">Administracja</a>
+                    <a class="text-white" asp-page="/Conflicts">Konflikty importu</a>
+                }
+                <form method="post" asp-page="/Logout" class="ms-auto">
+                    <button class="btn btn-sm btn-outline-light">Wyloguj</button>
+                </form>
+            </nav>
+        }
+    </div>
+</header>
+<main class="container py-5">
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="alert alert-info" role="status">@notice</div>
+    }
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @RenderBody()
+</main>
+</body>
+</html>

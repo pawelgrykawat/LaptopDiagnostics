@@ -1,0 +1,19 @@
+@page
+@model LaptopDiagnostics.Web.Pages.ConflictsModel
+@{ ViewData["Title"] = "Konflikty importu"; }
+<h1 class="h2 mb-4">Konflikty importu</h1>
+<section class="sheet">
+    <p>Raporty o tym samym identyfikatorze i różnej treści. Zachowano obie wersje.</p>
+    @if (Model.Rows.Count == 0) { <p>Brak konfliktów.</p> }
+    @foreach (var row in Model.Rows.Take(DeviceRegistry.PageSize))
+    {
+        <form method="post" asp-page-handler="Download" class="border-top py-3">
+            <input type="hidden" name="id" value="@row.Id">
+            <p>@row.Date.ToString("dd.MM.yyyy HH:mm:ss") UTC · @(row.Channel == ImportChannel.File ? "Plik" : "API")
+                · <a asp-page="/Report" asp-route-id="@row.ReportId">Oryginał @row.ReportId</a></p>
+            <button class="btn btn-outline-primary">Pobierz otrzymany plik</button>
+        </form>
+    }
+    @if (Model.Number > 1) { <a asp-route-number="@(Model.Number - 1)">Poprzednia</a> }
+    @if (Model.Rows.Count > DeviceRegistry.PageSize) { <a asp-route-number="@(Model.Number + 1)">Następna</a> }
+</section>

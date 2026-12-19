@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LaptopDiagnostics.IntegrationTests;
 
-public sealed class ReportImportTests : IAsyncLifetime
+public sealed partial class ReportImportTests : IAsyncLifetime
 {
     private static readonly byte[] Sample = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "report-1.0.json"));
     private readonly ServiceProvider services = Services();
@@ -163,6 +163,18 @@ public sealed class ReportImportTests : IAsyncLifetime
             await db.Snapshots.OrderBy(s => s.RamBytes).Select(s => s.RamBytes).ToArrayAsync());
         Assert.All(await db.Identifiers.ToListAsync(), id =>
             Assert.Equal(TimeSpan.FromDays(1), id.LastSeenUtc - id.FirstSeenUtc));
+        await using var host = WebTests.CreateHost();
+        using var client = WebTests.Client(host);
+        await AccountTests.LoginEmployee(host, client);
+        var deviceId = await db.Devices.Select(d => d.Id).SingleAsync();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/Device/{deviceId}"));
+        Assert.Contains("8 GiB → 16 GiB", html);
+        Assert.Contains("Badania (2)", html);
+        Assert.DoesNotContain("SYNTHETIC-001", html);
+        var shown = await AccountTests.Post(client, $"/Device/{deviceId}?handler=Show", new());
+        Assert.Contains("SYNTHETIC-001", await shown.Content.ReadAsStringAsync());
+        var filtered = await AccountTests.Post(client, "/Devices", new() { ["FromDate"] = "2026-01-03" });
+        Assert.DoesNotContain(deviceId.ToString(), await filtered.Content.ReadAsStringAsync());
     }
 
     [PostgreSqlFact]
@@ -215,6 +227,7 @@ public sealed class ReportImportTests : IAsyncLifetime
     {
         await using var host = WebTests.CreateHost();
         using var client = WebTests.Client(host);
+        var employee = await AccountTests.LoginEmployee(host, client);
         using var missing = await client.PostAsync("/Import", new MultipartFormDataContent());
         Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
         var page = await client.GetStringAsync("/Import");
@@ -229,5 +242,13 @@ public sealed class ReportImportTests : IAsyncLifetime
         Assert.Contains("Zaimportowano raport.", body);
         Assert.Contains("Nowe urządzenie.", body);
         Assert.Contains("Example", body);
+        Assert.Contains("Zaimportował", body);
+        Assert.Contains(employee.DisplayName, body);
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var report = await db.Reports.SingleAsync();
+        Assert.Equal(employee.Id, report.ImportedByUserId);
+        Assert.True(await db.Audit.AnyAsync(a => a.UserId == employee.Id && a.Action == "Import"
+            && a.ObjectId == report.ReportId && a.Result == "Imported"));
     }
 }

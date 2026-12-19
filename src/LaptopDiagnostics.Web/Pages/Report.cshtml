@@ -1,0 +1,106 @@
+@page "{id:guid}"
+@model LaptopDiagnostics.Web.Pages.ReportModel
+@using static LaptopDiagnostics.Web.ReportView
+@using C = LaptopDiagnostics.Contracts
+@{
+    ViewData["Title"] = "Badanie";
+    var data = Model.Data;
+    var diagnostics = data.Diagnostics;
+    var battery = diagnostics.Battery;
+}
+@if (Model.DeviceId.HasValue)
+{
+    <a asp-page="/Device" asp-route-id="@Model.DeviceId">← Historia urządzenia</a>
+}
+else { <a asp-page="/Review" asp-route-id="@data.ReportId">Do weryfikacji</a> }
+<div class="d-flex flex-wrap gap-3 justify-content-between my-3">
+    <h1 class="h3">Badanie · @data.CreatedAtUtc.UtcDateTime.ToString("dd.MM.yyyy HH:mm:ss") UTC</h1>
+    <form method="post" asp-page-handler="Download" asp-route-id="@data.ReportId">
+        <button class="btn btn-primary">Pobierz oryginalny raport</button>
+    </form>
+</div>
+<section class="sheet">
+    <h2>Konfiguracja</h2>
+    <dl class="row mb-0">
+        @foreach (var field in Configuration(data.Inventory))
+        {
+            <dt class="col-sm-3">@field.Label</dt><dd class="col-sm-9">@field.Value</dd>
+        }
+    </dl>
+</section>
+<section class="sheet">
+    <h2>Bateria</h2>
+    @if (battery.Batteries.Count + battery.Problems.Count + battery.Estimates.Count == 0) { <p>@Missing</p> }
+    @foreach (var b in battery.Batteries)
+    {
+        string unit = b.Relative.TryGetValue(out var relative)
+            ? relative ? " jedn. względnych" : " mWh" : " (jednostka nieustalona)";
+        <h3>@Read(b.Manufacturer) · @Read(b.DeviceName)</h3>
+        <p>Kondycja @Read(b.Health, " %") · cykle @Read(b.Cycles)</p>
+        <p>Projektowa @Read(b.Design, unit) · pełna @Read(b.Full, unit)</p>
+    }
+    @foreach (var estimate in battery.Estimates) { <p>Poziom naładowania @Read(estimate, " %")</p> }
+    @foreach (var problem in battery.Problems) { <p>@Read(problem)</p> }
+</section>
+<section class="sheet">
+    <h2>Stan dysków</h2>
+    @if (diagnostics.DiskHealth.Count == 0) { <p>@Missing</p> }
+    @foreach (var d in diagnostics.DiskHealth)
+    {
+        <h3>@Read(d.Disk.FriendlyName) · @Read(d.Disk.Model)</h3>
+        <p>Stan zgłaszany przez Windows (kod) · @Read(d.Disk.HealthStatus)</p>
+        @if (d.Smart?.TryGetValue(out var smart) == true && smart != null)
+        {
+            <p>NVMe SMART · zużycie @smart.Used% · czas pracy @smart.Hours h · temperatura @Read(smart.Celsius, " °C")</p>
+            <p>Ostrzeżenia krytyczne · @Warnings(smart.Warning) · błędy integralności @smart.MediaErrors</p>
+            @if (d.Smart.Quality == C.ReadingQuality.Suspect) { <p>⚠ wymaga weryfikacji</p> }
+        }
+        else if (d.Smart != null) { <p>NVMe SMART · @State(d.Smart.Status)</p> }
+        @if (d.Storage.TryGetValue(out var counters) && counters is { Count: > 0 })
+        {
+            <details><summary>Windows Storage</summary>
+            @foreach (var entry in counters)
+            {
+                var unit = entry.Key switch { "Temperature" or "TemperatureMax" => " °C", "PowerOnHours" => " h", "Wear" => " %", _ => "" };
+                <div>@entry.Key · @Read(entry.Value, unit)</div>
+            }
+            </details>
+        }
+        else { <p>Windows Storage · @(d.Storage.UnavailableReason == C.NotAvailableReason.EmptyCounters ? "Windows nie udostępnia liczników dla tego dysku" : State(d.Storage.Status))</p> }
+    }
+</section>
+<section class="sheet">
+    <h2>Temperatury</h2>
+    @if (diagnostics.Temperatures.Count == 0) { <p>@Missing</p> }
+    @foreach (var zone in diagnostics.Temperatures)
+    {
+        <p>@zone.Source · @string.Join(" / ", zone.Samples.Select(s => Read(s, " °C")).DefaultIfEmpty(Missing))</p>
+    }
+</section>
+<section class="sheet table-responsive">
+    <h2>Benchmarki</h2>
+    @if (data.Benchmarks.Results.Count == 0)
+    {
+        <p>@(data.Benchmarks.Status == C.BenchmarkRunStatus.Failed ? "Błąd" : "Brak danych")</p>
+    }
+    else
+    {
+        <table class="table"><thead><tr><th>Metoda</th><th>Wersja</th><th>Mediana</th><th>Zasilanie i tryb</th><th>Stan</th></tr></thead><tbody>
+        @foreach (var b in data.Benchmarks.Results)
+        {
+            <tr><td>@b.MethodId</td><td>@b.MethodVersion</td>
+                <td>@(b.Median.HasValue ? $"{b.Median:0.##} {b.Unit}" : b.MethodId == "RAM-INT" ? "—" : Missing)</td>
+                <td>@Power(b.Context.Power)</td><td>@BenchmarkState(b)</td></tr>
+            @if (b.Checks is { Count: > 0 })
+            {
+                <tr><td colspan="5"><strong>RAM-INT</strong>
+                @foreach (var check in b.Checks)
+                {
+                    <div>@Pattern(check.Pattern) · sprawdzono @check.CheckedBytes B · niezgodności @check.Mismatches · @check.Elapsed.TotalMilliseconds.ToString("0.##") ms</div>
+                }
+                </td></tr>
+            }
+        }
+        </tbody></table>
+    }
+</section>

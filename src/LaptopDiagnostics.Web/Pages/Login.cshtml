@@ -1,0 +1,9 @@
+@page
+@model LaptopDiagnostics.Web.Pages.LoginModel
+@{ ViewData["Title"] = "Logowanie"; }
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<form method="post" class="bg-white border rounded-4 shadow-sm p-4 d-grid gap-3">
+    <label class="d-block">Login<input class="form-control mt-1" name="login" autocomplete="username" autocapitalize="none" required></label>
+    <label class="d-block">Hasło<input class="form-control mt-1" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary">Zaloguj się</button>
+</form>

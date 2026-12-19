@@ -15,6 +15,7 @@ public sealed class DiagnosticReport
     public required byte[] OriginalBytes { get; init; }
     public required string ContentJson { get; init; }
     public Guid? DeviceId { get; set; }
+    public Guid? ImportedByUserId { get; init; }
     public AssignmentStatus Status { get; set; }
     public required HardwareSnapshot Snapshot { get; init; }
     public required List<BenchmarkResult> Benchmarks { get; init; }

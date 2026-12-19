@@ -1,0 +1,55 @@
+@page
+@model LaptopDiagnostics.Web.Pages.AdminModel
+@{ ViewData["Title"] = "Administracja"; }
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<form method="post" asp-page-handler="Create" class="bg-white border rounded-4 shadow-sm p-4 d-grid gap-3">
+    <h2 class="h4">Nowe konto</h2>
+    <label>Login
+        <input class="form-control mt-1" name="login" autocomplete="off" minlength="3" maxlength="32" required>
+        <small class="text-secondary">@AccountRules.LoginHint</small>
+    </label>
+    <label class="d-block">Imię i nazwisko<input class="form-control mt-1" name="displayName" type="text" autocomplete="off" required></label>
+    <label>Rola<select name="role" class="form-select"><option>Pracownik</option><option>Administrator</option></select></label>
+    <label class="d-block">Hasło tymczasowe · minimum 12 znaków<input class="form-control mt-1" name="password" type="password" autocomplete="new-password" required minlength="12"></label>
+    <button class="btn btn-primary">Utwórz konto</button>
+</form>
+<h2 class="h4 mt-5">Konta pracowników (@Model.Staff.Count)</h2>
+@foreach (var person in Model.Staff)
+{
+    bool admin = Model.Admins.Contains(person.Id);
+    bool locked = person.LockoutEnd > DateTimeOffset.UtcNow;
+    <section class="bg-white border rounded-4 p-4 my-3">
+        <h3 class="h5">@person.DisplayName · @(admin ? "Administrator" : "Pracownik")</h3>
+        <p>Login <strong>@person.UserName</strong> · utworzono @person.CreatedAtUtc.ToString("dd.MM.yyyy") ·
+            @(!person.Active ? "zablokowane" : locked ? "blokada czasowa" : "aktywne")
+            · PIN @(person.PinFailures >= 5 ? "zablokowany" : person.PinHash == null ? "nieustawiony" : "aktywny")</p>
+        <details class="mb-3">
+            <summary>Zmień login</summary>
+            <form method="post" asp-page-handler="Manage" class="mt-2">
+                <input type="hidden" name="id" value="@person.Id">
+                <label class="d-block">Nowy login
+                    <input class="form-control mt-1" name="login" autocomplete="off" minlength="3" maxlength="32" required>
+                    <small class="text-secondary">@AccountRules.LoginHint Po zmianie trzeba zalogować się ponownie.</small>
+                </label>
+                <button class="btn btn-primary mt-2" name="operation" value="ChangeLogin">Zapisz login</button>
+            </form>
+        </details>
+        @if (person.Id != Model.Actor)
+        {
+            <form method="post" asp-page-handler="Manage" class="d-flex flex-wrap gap-2">
+                <input type="hidden" name="id" value="@person.Id">
+                <button class="btn btn-outline-primary" name="operation" value="ChangeRole">Nadaj rolę @(admin ? "Pracownik" : "Administrator")</button>
+                <button class="btn btn-outline-danger" name="operation" value="@(!person.Active || locked ? "Unlock" : "Block")">@(!person.Active || locked ? "Odblokuj" : "Zablokuj")</button>
+                <button class="btn btn-outline-danger" name="operation" value="ResetPin">Resetuj PIN</button>
+            </form>
+            <details class="mt-3">
+                <summary>Reset hasła</summary>
+                <form method="post" asp-page-handler="Manage" class="mt-2">
+                    <input type="hidden" name="id" value="@person.Id">
+                    <label class="d-block">Hasło tymczasowe · minimum 12 znaków<input class="form-control mt-1" name="password" type="password" autocomplete="new-password" required minlength="12"></label>
+                    <button class="btn btn-outline-danger mt-2" name="operation" value="ResetPassword">Ustaw hasło tymczasowe</button>
+                </form>
+            </details>
+        }
+    </section>
+}

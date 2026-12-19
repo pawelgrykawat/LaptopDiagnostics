@@ -1,11 +1,17 @@
 using System.Text.Json;
 using LaptopDiagnostics.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace LaptopDiagnostics.Infrastructure;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<AuditLog> Audit => Set<AuditLog>();
+    public void Record(Guid? actor, string action, Guid? target, string result = "Success") =>
+        Audit.Add(new AuditLog { UserId = actor, Action = action, ObjectId = target, Result = result });
     public const string Schema = "laptopdiagnostics";
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<DeviceIdentifier> Identifiers => Set<DeviceIdentifier>();
@@ -16,7 +22,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        base.OnModelCreating(model);
         model.HasDefaultSchema(Schema);
+        model.Entity<ApplicationUser>().ToTable("users");
+        model.Entity<IdentityRole<Guid>>().ToTable("roles").HasData(
+            AccountRules.Role(AccountRules.Admin, 1), AccountRules.Role(AccountRules.Employee, 2));
+        model.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");
+        model.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        model.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
+        model.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        model.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        model.Entity<AuditLog>().ToTable("audit_log").HasIndex(a => a.OccurredAtUtc);
         var device = model.Entity<Device>().ToTable("devices");
         device.Property(d => d.Status).HasConversion<string>();
         device.HasMany(d => d.Identifiers).WithOne().HasForeignKey(i => i.DeviceId);
@@ -29,6 +45,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
         var report = model.Entity<DiagnosticReport>().ToTable("diagnostic_reports");
         report.HasKey(r => r.ReportId);
+        report.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.ImportedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
         report.Property(r => r.ReportId).ValueGeneratedNever();
         report.Property(r => r.Channel).HasConversion<string>();
         report.Property(r => r.Status).HasConversion<string>();

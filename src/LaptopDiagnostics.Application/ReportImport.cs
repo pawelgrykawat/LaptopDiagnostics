@@ -12,7 +12,7 @@ public sealed record ImportResult(ImportStatus Status, MatchKind? Match = null, 
 }
 
 public sealed record RecentReport(DateTimeOffset CreatedAtUtc, string? Manufacturer, string? Model,
-    AssignmentStatus Status);
+    AssignmentStatus Status, string? ImportedBy, Guid ReportId);
 
 public interface IReportStore
 {
@@ -25,7 +25,7 @@ public sealed class ReportImport(IReportStore store)
     public const int MaxBytes = 5 * 1024 * 1024;
 
     public async Task<ImportResult> ImportAsync(ReadOnlyMemory<byte> bytes, ImportChannel channel,
-        CancellationToken token = default)
+        CancellationToken token = default, Guid? importedBy = null)
     {
         token.ThrowIfCancellationRequested();
         if (bytes.IsEmpty) return ImportResult.Reject("Plik jest pusty.");
@@ -59,6 +59,7 @@ public sealed class ReportImport(IReportStore store)
             report = new()
             {
                 ReportId = data.ReportId, SchemaVersion = data.SchemaVersion, AgentVersion = data.Agent.Version,
+                ImportedByUserId = importedBy,
                 CreatedAtUtc = data.CreatedAtUtc.ToUniversalTime(), ImportedAtUtc = DateTimeOffset.UtcNow,
                 Channel = channel, ContentHash = ReportCanonicalization.Hash(data),
                 OriginalBytes = original, ContentJson = root.GetRawText(),

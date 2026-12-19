@@ -12,7 +12,8 @@ internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) 
 {
     public async Task<IReadOnlyList<RecentReport>> RecentAsync(CancellationToken token) =>
         await db.Reports.AsNoTracking().OrderByDescending(r => r.ImportedAtUtc).Take(20)
-            .Select(r => new RecentReport(r.CreatedAtUtc, r.Snapshot.Manufacturer, r.Snapshot.Model, r.Status))
+            .Select(r => new RecentReport(r.CreatedAtUtc, r.Snapshot.Manufacturer, r.Snapshot.Model, r.Status,
+                db.Users.Where(u => u.Id == r.ImportedByUserId).Select(u => u.DisplayName).FirstOrDefault(), r.ReportId))
             .ToListAsync(token);
 
     public async Task<ImportResult> SaveAsync(DiagnosticReport report, IReadOnlyList<IdentifierKey> keys,
@@ -51,6 +52,7 @@ internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) 
         if (original != null)
         {
             bool same = original.ContentHash.AsSpan().SequenceEqual(report.ContentHash);
+            db.Record(report.ImportedByUserId, "Import", report.ReportId, same ? "AlreadyImported" : "Conflict");
             if (!same)
             {
                 db.Conflicts.Add(new()
@@ -58,8 +60,8 @@ internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) 
                     ReportId = report.ReportId, ReceivedHash = report.ContentHash,
                     OriginalBytes = report.OriginalBytes, ReceivedAtUtc = report.ImportedAtUtc, Channel = report.Channel
                 });
-                await db.SaveChangesAsync(token);
             }
+            await db.SaveChangesAsync(token);
             await transaction.CommitAsync(token);
             return new(same ? ImportStatus.AlreadyImported : ImportStatus.Conflict,
                 original.Status == AssignmentStatus.Assigned ? MatchKind.Existing : MatchKind.PendingReview);
@@ -101,6 +103,7 @@ internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) 
         }
 
         db.Reports.Add(report);
+        db.Record(report.ImportedByUserId, "Import", report.ReportId, "Imported");
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
         return new(ImportStatus.Imported, match.Kind);

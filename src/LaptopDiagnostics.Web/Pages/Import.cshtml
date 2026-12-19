@@ -1,89 +1,68 @@
 @page
-@using LaptopDiagnostics.Application
-@using LaptopDiagnostics.Domain
-@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model LaptopDiagnostics.Web.Pages.ImportModel
-<!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Import raportu — LaptopDiagnostics</title>
-    <link rel="stylesheet" href="/lib/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="/site.css">
-</head>
-<body>
-    <header>
-        <div class="container d-flex justify-content-between align-items-center gap-3 py-3">
-            <a class="h5 mb-0 text-white text-decoration-none" href="/">LaptopDiagnostics</a>
-            <a class="text-white" href="/">Stan systemu</a>
-        </div>
-    </header>
-    <main class="container py-5">
-        <h1 class="h2 fw-semibold mb-4">Import raportu</h1>
-        <form method="post" enctype="multipart/form-data" asp-antiforgery="true" class="bg-white border rounded-4 p-4 shadow-sm">
-            <label asp-for="ReportFile" class="form-label fw-semibold">Raport JSON agenta</label>
-            <input asp-for="ReportFile" type="file" accept=".json,application/json" class="form-control" required>
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-3">
-                <small class="text-secondary">Schemat 1.0 · maksymalnie 5 MiB</small>
-                <button class="btn btn-primary px-4" type="submit">Importuj raport</button>
-            </div>
-        </form>
-        @if (Model.Outcome is { } result)
+@{ ViewData["Title"] = "Import raportu"; }
+<h1 class="h2 fw-semibold mb-4">Import raportu</h1>
+<form method="post" enctype="multipart/form-data" asp-antiforgery="true" class="bg-white border rounded-4 p-4 shadow-sm">
+    <label asp-for="ReportFile" class="form-label fw-semibold">Raport JSON agenta</label>
+    <input asp-for="ReportFile" type="file" accept=".json,application/json" class="form-control" required>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-3">
+        <small class="text-secondary">Schemat 1.0 · maksymalnie 5 MiB</small>
+        <button class="btn btn-primary px-4" type="submit">Importuj raport</button>
+    </div>
+</form>
+@if (Model.Outcome is { } result)
+{
+    string style = result.Status switch
+    {
+        ImportStatus.Imported => "success", ImportStatus.AlreadyImported => "info",
+        ImportStatus.Conflict => "warning", _ => "danger"
+    };
+    string message = result.Status switch
+    {
+        ImportStatus.Imported => "Zaimportowano raport.",
+        ImportStatus.AlreadyImported => "Raport już zaimportowano.",
+        ImportStatus.Conflict => "Konflikt. Zapisano inną treść dla tego samego identyfikatora. Pierwotny raport zachowano.",
+        _ => $"Odrzucono. {result.Reason}"
+    };
+    <div class="alert alert-@style mt-4" role="status">
+        <strong>@message</strong>
+        @if (result.Match.HasValue)
         {
-            string style = result.Status switch
+            if (result.Status == ImportStatus.Conflict) { <span>Pierwotny raport — </span> }
+            @(result.Match switch
             {
-                ImportStatus.Imported => "success", ImportStatus.AlreadyImported => "info",
-                ImportStatus.Conflict => "warning", _ => "danger"
-            };
-            string message = result.Status switch
+                MatchKind.New => "Nowe urządzenie.",
+                MatchKind.Existing => "Istniejące urządzenie.",
+                _ => "Urządzenie do weryfikacji."
+            })
+        }
+    </div>
+}
+<h2 class="h4 mt-5 mb-3">Ostatnio zaimportowane raporty</h2>
+@if (Model.Reports == null)
+{
+    <p>Lista raportów jest niedostępna. Sprawdź połączenie z bazą i migracje.</p>
+}
+else if (Model.Reports.Count == 0)
+{
+    <p class="text-secondary">Brak raportów.</p>
+}
+else
+{
+    <div class="table-responsive border rounded-3">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Data badania (UTC)</th><th>Producent</th><th>Model</th><th>Identyfikacja</th><th>Zaimportował</th></tr></thead>
+            <tbody>
+            @foreach (var report in Model.Reports)
             {
-                ImportStatus.Imported => "Zaimportowano raport.",
-                ImportStatus.AlreadyImported => "Raport już zaimportowano.",
-                ImportStatus.Conflict => "Konflikt. Zapisano inną treść dla tego samego identyfikatora. Pierwotny raport zachowano.",
-                _ => $"Odrzucono. {result.Reason}"
-            };
-            <div class="alert alert-@style mt-4" role="status">
-                <strong>@message</strong>
-                @if (result.Match.HasValue)
-                {
-                    if (result.Status == ImportStatus.Conflict) { <span>Pierwotny raport — </span> }
-                    @(result.Match switch
-                    {
-                        MatchKind.New => "Nowe urządzenie.",
-                        MatchKind.Existing => "Istniejące urządzenie.",
-                        _ => "Urządzenie do weryfikacji."
-                    })
-                }
-            </div>
-        }
-        <h2 class="h4 mt-5 mb-3">Ostatnio zaimportowane raporty</h2>
-        @if (Model.Reports == null)
-        {
-            <p>Lista raportów jest niedostępna. Sprawdź połączenie z bazą i migracje.</p>
-        }
-        else if (Model.Reports.Count == 0)
-        {
-            <p class="text-secondary">Brak raportów.</p>
-        }
-        else
-        {
-            <div class="table-responsive border rounded-3">
-                <table class="table align-middle mb-0">
-                    <thead><tr><th>Data badania (UTC)</th><th>Producent</th><th>Model</th><th>Identyfikacja</th></tr></thead>
-                    <tbody>
-                    @foreach (var report in Model.Reports)
-                    {
-                        <tr>
-                            <td>@report.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
-                            <td>@(report.Manufacturer ?? "—")</td><td>@(report.Model ?? "—")</td>
-                            <td>@(report.Status == AssignmentStatus.Assigned ? "Przypisano" : "Do weryfikacji")</td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </main>
-</body>
-</html>
+                <tr>
+                    <td><a asp-page="/Report" asp-route-id="@report.ReportId">@report.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</a></td>
+                    <td>@(report.Manufacturer ?? "—")</td><td>@(report.Model ?? "—")</td>
+                    <td>@(report.Status == AssignmentStatus.Assigned ? "Przypisano" : "Do weryfikacji")</td>
+                    <td>@(report.ImportedBy ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

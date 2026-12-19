@@ -36,7 +36,11 @@ public sealed class WebTests
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
                 services.AddInfrastructure(DatabaseTarget.IntegrationTest, connectionString);
                 if (offline)
+                {
                     services.Replace(ServiceDescriptor.Scoped<IDatabaseProbe, OfflineProbe>());
+                    services.AddAuthentication(o => o.DefaultAuthenticateScheme = "Offline")
+                        .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, OfflineAuth>("Offline", null);
+                }
             });
         });
 
@@ -68,6 +72,7 @@ public sealed class WebTests
     {
         await using var host = CreateHost();
         using var client = Client(host);
+        await AccountTests.LoginEmployee(host, client);
         var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
         Assert.Contains("LaptopDiagnostics — system główny", html);
         Assert.Contains("Dostępna", html);

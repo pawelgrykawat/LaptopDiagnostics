@@ -1,0 +1,15 @@
+@page
+@model LaptopDiagnostics.Web.Pages.ProfileModel
+@{ ViewData["Title"] = "Mój profil"; }
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<p>@Model.Account.DisplayName · Login <strong>@Model.Account.UserName</strong> · <a asp-page="/ChangePassword">Zmień hasło</a></p>
+<form method="post" class="bg-white border rounded-4 shadow-sm p-4 d-grid gap-3">
+    <h2 class="h4">PIN do agenta</h2>
+    <p>Stan PIN-u — @(Model.Account.PinHash == null ? "nie ustawiono" : Model.Account.PinFailures >= 5 ? "zablokowany" : "aktywny").
+        Ostatnia zmiana (UTC) — @(Model.Account.PinChangedAtUtc?.ToString("dd.MM.yyyy HH:mm") ?? "—").</p>
+    <p class="text-secondary">Wybierz 6–8 cyfr. Unikaj jednej powtarzanej cyfry oraz ciągów rosnących i malejących.</p>
+    <label class="d-block">Aktualne hasło do panelu<input class="form-control mt-1" name="current" type="password" autocomplete="current-password" required></label>
+    <label>Nowy PIN<input class="form-control" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6,8}" autocomplete="off" required></label>
+    <label>Powtórz PIN<input class="form-control" type="password" name="confirm" inputmode="numeric" pattern="[0-9]{6,8}" autocomplete="off" required></label>
+    <button class="btn btn-primary">Zapisz PIN</button>
+</form>
