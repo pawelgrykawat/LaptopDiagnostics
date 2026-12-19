@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="../LaptopDiagnostics.Agent.Tests/Fixtures/report-1.0.json" Link="Fixtures/report-1.0.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -17,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/LaptopDiagnostics.Domain/LaptopDiagnostics.Domain.csproj" />
     <ProjectReference Include="../../src/LaptopDiagnostics.Application/LaptopDiagnostics.Application.csproj" />
+    <ProjectReference Include="../../src/LaptopDiagnostics.Infrastructure/LaptopDiagnostics.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

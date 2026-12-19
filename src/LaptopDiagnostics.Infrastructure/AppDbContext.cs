@@ -1,5 +1,60 @@
+using System.Text.Json;
+using LaptopDiagnostics.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace LaptopDiagnostics.Infrastructure;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options);
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public const string Schema = "laptopdiagnostics";
+    public DbSet<Device> Devices => Set<Device>();
+    public DbSet<DeviceIdentifier> Identifiers => Set<DeviceIdentifier>();
+    public DbSet<DiagnosticReport> Reports => Set<DiagnosticReport>();
+    public DbSet<HardwareSnapshot> Snapshots => Set<HardwareSnapshot>();
+    public DbSet<BenchmarkResult> Benchmarks => Set<BenchmarkResult>();
+    public DbSet<ReportImportConflict> Conflicts => Set<ReportImportConflict>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.HasDefaultSchema(Schema);
+        var device = model.Entity<Device>().ToTable("devices");
+        device.Property(d => d.Status).HasConversion<string>();
+        device.HasMany(d => d.Identifiers).WithOne().HasForeignKey(i => i.DeviceId);
+
+        var id = model.Entity<DeviceIdentifier>().ToTable("device_identifiers");
+        id.Property(i => i.Kind).HasConversion<string>();
+        id.Property(i => i.Manufacturer).HasMaxLength(256);
+        id.Property(i => i.Value).HasMaxLength(256);
+        id.HasIndex(i => new { i.Kind, i.Manufacturer, i.Value }).IsUnique();
+
+        var report = model.Entity<DiagnosticReport>().ToTable("diagnostic_reports");
+        report.HasKey(r => r.ReportId);
+        report.Property(r => r.ReportId).ValueGeneratedNever();
+        report.Property(r => r.Channel).HasConversion<string>();
+        report.Property(r => r.Status).HasConversion<string>();
+        report.Property(r => r.ContentJson).HasColumnType("jsonb");
+        report.HasOne<Device>().WithMany().HasForeignKey(r => r.DeviceId).OnDelete(DeleteBehavior.Restrict);
+        report.HasIndex(r => r.ImportedAtUtc);
+        report.HasOne(r => r.Snapshot).WithOne().HasForeignKey<HardwareSnapshot>(s => s.ReportId);
+        report.HasMany(r => r.Benchmarks).WithOne().HasForeignKey(b => b.ReportId);
+
+        var snapshot = model.Entity<HardwareSnapshot>().ToTable("hardware_snapshots");
+        snapshot.HasKey(s => s.ReportId);
+        snapshot.Property(s => s.Manufacturer).HasMaxLength(256);
+        snapshot.Property(s => s.Model).HasMaxLength(256);
+        snapshot.HasIndex(s => new { s.Manufacturer, s.Model });
+        snapshot.HasIndex(s => s.Model);
+        snapshot.Property(s => s.RamBytes).HasPrecision(20, 0);
+        snapshot.Property(s => s.GraphicsJson).HasColumnType("jsonb");
+        snapshot.Property(s => s.DisksJson).HasColumnType("jsonb");
+
+        model.Entity<BenchmarkResult>().ToTable("benchmark_results");
+        var conflict = model.Entity<ReportImportConflict>().ToTable("report_import_conflicts");
+        conflict.Property(c => c.Channel).HasConversion<string>();
+        conflict.HasOne<DiagnosticReport>().WithMany().HasForeignKey(c => c.ReportId);
+
+        foreach (var entity in model.Model.GetEntityTypes())
+            foreach (var property in entity.GetProperties())
+                property.SetColumnName(JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Name));
+    }
+}

@@ -1,7 +1,7 @@
 @page
 @model LaptopDiagnostics.Web.Pages.IndexModel
 @{
-    bool online = Model.ServerVersion is not null;
+    bool online = Model.Result.IsAvailable;
 }
 <!doctype html>
 <html lang="pl">
@@ -23,7 +23,10 @@
         </div>
     </header>
     <main class="container py-5">
-        <h2 class="fw-semibold mb-4">Stan systemu</h2>
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+            <h2 class="fw-semibold mb-0">Stan systemu</h2>
+            <a class="btn btn-primary" href="/Import">Import raportu</a>
+        </div>
         <section class="bg-white border rounded-4 p-4 shadow-sm" aria-labelledby="db">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <h3 id="db" class="h5 fw-semibold mb-0">Baza danych PostgreSQL</h3>
@@ -34,11 +37,11 @@
             <p class="text-secondary my-3">
                 @if (online)
                 {
-                    <span>Wersja serwera PostgreSQL @Model.ServerVersion</span>
+                    <span>Wersja serwera PostgreSQL @Model.Result.ServerVersion</span>
                 }
                 else
                 {
-                    <span>Nie udało się potwierdzić połączenia. Sprawdź konfigurację aplikacji i stan usługi PostgreSQL.</span>
+                    <span>@Model.StatusDescription</span>
                 }
             </p>
             <a class="btn btn-outline-primary" href="/">Sprawdź ponownie</a>

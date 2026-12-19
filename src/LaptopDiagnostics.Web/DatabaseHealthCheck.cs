@@ -6,8 +6,11 @@ namespace LaptopDiagnostics.Web;
 internal sealed class DatabaseHealthCheck(IDatabaseProbe database) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context,
-        CancellationToken cancellationToken = default) =>
-        await database.GetServerVersionAsync(cancellationToken) is not null
+        CancellationToken cancellationToken = default)
+    {
+        var result = await database.ProbeAsync(cancellationToken);
+        return result.IsAvailable
             ? HealthCheckResult.Healthy()
-            : HealthCheckResult.Unhealthy();
+            : HealthCheckResult.Unhealthy(DatabaseStatusText.Describe(result));
+    }
 }

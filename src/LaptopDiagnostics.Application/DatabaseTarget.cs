@@ -15,5 +15,5 @@ public static class DatabasePolicy
 
 public interface IDatabaseProbe
 {
-    Task<Version?> GetServerVersionAsync(CancellationToken cancellationToken);
+    Task<DatabaseProbeResult> ProbeAsync(CancellationToken cancellationToken);
 }

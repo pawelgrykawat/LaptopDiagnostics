@@ -5,8 +5,10 @@ namespace LaptopDiagnostics.Web.Pages;
 
 public sealed class IndexModel(IDatabaseProbe database) : PageModel
 {
-    public Version? ServerVersion { get; private set; }
+    public DatabaseProbeResult Result { get; private set; } =
+        DatabaseProbeResult.Failed(DatabaseFailure.MissingConfiguration);
+    public string StatusDescription => DatabaseStatusText.Describe(Result);
 
     public async Task OnGetAsync(CancellationToken cancellationToken) =>
-        ServerVersion = await database.GetServerVersionAsync(cancellationToken);
+        Result = await database.ProbeAsync(cancellationToken);
 }
