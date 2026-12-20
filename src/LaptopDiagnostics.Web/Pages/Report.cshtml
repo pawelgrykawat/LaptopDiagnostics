@@ -24,6 +24,26 @@ else { <a asp-page="/Index">← Laptopy</a> }
     <partial name="_Verification" model="Model" />
 }
 <section class="sheet">
+    <h2>Ocena techniczna</h2>
+    @if (Model.Assessments.FirstOrDefault() is { } current)
+    {
+        <partial name="_Assessment" model="current" />
+        @if (Model.Assessments.Count > 1)
+        {
+            <h3>Historia ocen</h3>
+            @foreach (var entry in Model.Assessments.Skip(1))
+            {
+                <details class="border-top py-2">
+                    <summary>@entry.AssessedAtUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC · reguły @entry.RuleVersion · <partial name="_Grade" model="entry.Grade" /></summary>
+                    <div class="mt-3"><partial name="_Assessment" model="entry" /></div>
+                </details>
+            }
+        }
+    }
+    else { <p>Brak zapisanej oceny.</p> }
+    <p class="text-secondary mt-3">Ocena wspiera rzeczoznawcę i nie zastępuje jego decyzji.</p>
+</section>
+<section class="sheet">
     <h2>Konfiguracja</h2>
     <dl class="row mb-0">
         @foreach (var field in Configuration(data.Inventory))

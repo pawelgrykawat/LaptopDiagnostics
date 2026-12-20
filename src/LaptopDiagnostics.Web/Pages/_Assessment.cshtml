@@ -1,0 +1,45 @@
+@model TechnicalAssessment
+@{
+    var d = Model.Details;
+    string Number(double? n) => n?.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("pl-PL")) ?? "—";
+}
+<div class="d-flex gap-3 align-items-center flex-wrap">
+    <partial name="_Grade" model="Model.Grade" />
+    <span>Reguły @Model.RuleVersion · @Model.AssessedAtUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC</span>
+    <span>Stan wizualny · @d.VisualState</span>
+</div>
+<h3>Ustalenia</h3>
+@if (d.Findings.Count == 0) { <p>Brak ustaleń na podstawie dostępnych odczytów.</p> }
+@foreach (var finding in d.Findings)
+{
+    <div class="py-2 border-top">
+        <strong>@(finding.Impact == Impact.Warning ? "Ostrzeżenie" : $"Klasa {finding.Impact}") · @finding.Description</strong>
+        <span>@finding.Value@finding.Unit</span>
+        @if (finding.Threshold.Length > 0) { <span>— próg @finding.Threshold@finding.Unit</span> }
+        <div class="small text-secondary">@finding.Source · @finding.RuleId</div>
+    </div>
+}
+@if (d.Missing.Count > 0)
+{
+    <h3>Brakujące dane</h3>
+    <ul>@foreach (var reason in d.Missing) { <li>@reason</li> }</ul>
+}
+@foreach (var note in d.Notes) { <div class="small text-secondary">@note</div> }
+<h3>Wydajność na tle grupy</h3>
+@if (d.Comparisons.Count == 0) { <p>Brak wyników CPU do porównania.</p> }
+@foreach (var c in d.Comparisons)
+{
+    <div class="border-top py-2">
+        <strong>@c.Method @c.Version</strong> · @c.Group
+        <div>
+            Wynik @Number(c.Result) @c.Unit
+            @if (c.Devices > 0)
+            {
+                <span>· urządzenia w grupie @c.Devices · mediana @Number(c.GroupMedian) @c.Unit</span>
+            }
+        </div>
+        @if (c.Reason != null) { <span>@c.Reason</span> }
+        else { <strong>@Number(c.Ratio)% mediany grupy</strong> }
+    </div>
+}
+<small class="text-secondary">Porównanie wydajności i ostrzeżenia nie zmieniają klasy technicznej.</small>

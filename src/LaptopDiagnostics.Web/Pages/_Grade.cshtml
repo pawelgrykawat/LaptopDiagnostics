@@ -1,0 +1,14 @@
+@model TechnicalGrade?
+@{
+    var (style, description) = Model switch
+    {
+        TechnicalGrade.A => ("success", "A · bardzo dobry"),
+        TechnicalGrade.B => ("primary", "B · dobry"),
+        TechnicalGrade.C => ("warning", "C · dostateczny"),
+        TechnicalGrade.D => ("danger", "D · wymaga naprawy"),
+        TechnicalGrade.E => ("dark", "E · niesprawny"),
+        TechnicalGrade.Unverified => ("secondary", "Niezweryfikowany"),
+        _ => ("light", "Brak oceny")
+    };
+}
+<span class="badge text-bg-@style text-wrap">@description</span>

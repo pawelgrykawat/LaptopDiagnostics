@@ -14,7 +14,8 @@ if (args.FirstOrDefault() == "create-certificate")
     return;
 }
 bool bootstrap = args.FirstOrDefault() == "create-admin";
-var builder = WebApplication.CreateBuilder(bootstrap ? [] : args);
+bool reassess = args.FirstOrDefault() == "reassess";
+var builder = WebApplication.CreateBuilder(bootstrap || reassess ? [] : args);
 var testing = builder.Environment.IsEnvironment("Testing");
 
 // Keep connection strings independent of appsettings, launch profiles and command line overrides.
@@ -26,7 +27,7 @@ var connection = secrets.GetConnectionString(testing ? "TestConnection" : "Defau
 
 builder.Services.AddInfrastructure(testing ? DatabaseTarget.IntegrationTest : DatabaseTarget.Development, connection);
 builder.Services.AddRazorPages();
-var certificate = bootstrap ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
+var certificate = bootstrap || reassess ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
 builder.Services.AddSingleton(certificate);
 builder.Services.AddAgentApi();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -91,6 +92,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("postgresql");
 
 var app = builder.Build();
+if (reassess)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    Environment.ExitCode = await AssessmentCommand.RunAsync(scope.ServiceProvider, args);
+    return;
+}
 if (bootstrap)
 {
     using var scope = app.Services.CreateScope();

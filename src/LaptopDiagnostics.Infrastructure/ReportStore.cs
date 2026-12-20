@@ -8,7 +8,7 @@ using Npgsql;
 
 namespace LaptopDiagnostics.Infrastructure;
 
-internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) : IReportStore
+internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger, AssessmentService assessments) : IReportStore
 {
     public async Task<IReadOnlyList<RecentReport>> RecentAsync(CancellationToken token) =>
         await db.Reports.AsNoTracking().OrderByDescending(r => r.ImportedAtUtc).Take(20)
@@ -103,6 +103,7 @@ internal sealed class ReportStore(AppDbContext db, ILogger<ReportStore> logger) 
         }
 
         db.Reports.Add(report);
+        await assessments.AppendAsync(report.DeviceId, report.Snapshot.CpuName, report.ContentJson, token);
         db.Record(report.ImportedByUserId, "Import", report.ReportId, "Imported");
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);

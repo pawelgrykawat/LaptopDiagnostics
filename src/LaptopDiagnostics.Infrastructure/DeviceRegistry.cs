@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace LaptopDiagnostics.Infrastructure;
 
 public sealed record DeviceRow(Guid Id, IdentificationStatus Status, string? Manufacturer, string? Model,
-    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport);
+    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport, TechnicalGrade? Grade);
 
 public sealed class DeviceRegistry(AppDbContext db)
 {
@@ -32,7 +32,9 @@ public sealed class DeviceRegistry(AppDbContext db)
                    select new { device.Id, Pending = device.Status == IdentificationStatus.PendingReview, last.Snapshot.Manufacturer, last.Snapshot.Model,
                        last.Snapshot.Family, Last = (DateTimeOffset?)last.CreatedAtUtc,
                        Count = db.Reports.Count(r => r.DeviceId == device.Id), HasIdentifiers = device.Identifiers.Any(),
-                       IsReport = false };
+                       Grade = db.Assessments.Where(a => a.ReportId == last.ReportId)
+                           .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
+                           .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(), IsReport = false };
         if (includeUnassigned && status != IdentificationStatus.Confirmed)
         {
             var pending = db.Reports.Where(r => r.Status == AssignmentStatus.PendingIdentification && r.DeviceId == null);
@@ -45,7 +47,9 @@ public sealed class DeviceRegistry(AppDbContext db)
             {
                 Id = r.ReportId, Pending = true, r.Snapshot.Manufacturer,
                 r.Snapshot.Model, r.Snapshot.Family, Last = (DateTimeOffset?)r.CreatedAtUtc,
-                Count = 1, HasIdentifiers = false, IsReport = true
+                Count = 1, HasIdentifiers = false, Grade = db.Assessments.Where(a => a.ReportId == r.ReportId)
+                    .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
+                    .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(), IsReport = true
             }));
         }
         if (from is DateOnly start)
@@ -63,7 +67,7 @@ public sealed class DeviceRegistry(AppDbContext db)
         return await ordered.ThenBy(r => r.Id).Skip((Math.Clamp(page, 1, 10000000) - 1) * PageSize)
             .Take(PageSize + 1).Select(r => new DeviceRow(r.Id,
                 r.Pending ? IdentificationStatus.PendingReview : IdentificationStatus.Confirmed, r.Manufacturer, r.Model,
-                r.Family, r.Count, r.Last, r.HasIdentifiers, r.IsReport)).ToListAsync(ct);
+                r.Family, r.Count, r.Last, r.HasIdentifiers, r.IsReport, r.Grade)).ToListAsync(ct);
     }
 
     public async Task<byte[]?> DownloadAsync(Guid id, Guid actor, CancellationToken ct)
@@ -116,6 +120,8 @@ public sealed class DeviceRegistry(AppDbContext db)
         }
         report.DeviceId = device.Id;
         report.Status = AssignmentStatus.Assigned;
+        var cpu = await db.Snapshots.Where(s => s.ReportId == reportId).Select(s => s.CpuName).SingleAsync(ct);
+        await new AssessmentService(db).AppendAsync(device.Id, cpu, report.ContentJson, ct);
         db.Record(actor, target.HasValue ? "AssignReport" : "ConfirmNewDevice", reportId,
             $"Success | {device.Id} | {reason!.Trim()}");
         try { await db.SaveChangesAsync(ct); }

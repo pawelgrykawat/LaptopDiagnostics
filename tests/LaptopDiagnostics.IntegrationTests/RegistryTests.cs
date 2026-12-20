@@ -68,6 +68,8 @@ public sealed partial class ReportImportTests
         string page = WebUtility.HtmlDecode(await client.GetStringAsync($"/Report/{id}"));
         Assert.Contains("AA/55", page);
         Assert.Contains("niezgodności 2", page);
+        Assert.Contains("RAM-INTEGRITY", page);
+        Assert.Contains("E · niesprawny", page);
         Assert.Contains("Zasilacz · Zrównoważony", page);
         Assert.DoesNotContain("1000 MB/s", page);
     }

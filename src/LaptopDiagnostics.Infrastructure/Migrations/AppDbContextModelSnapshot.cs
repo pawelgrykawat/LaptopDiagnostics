@@ -309,6 +309,45 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                     b.ToTable("report_import_conflicts", "laptopdiagnostics");
                 });
 
+            modelBuilder.Entity("LaptopDiagnostics.Domain.TechnicalAssessment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("AssessedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("assessed_at_utc");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<string>("Grade")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("grade");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<string>("RuleVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule_version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId", "AssessedAtUtc", "Id");
+
+                    b.ToTable("technical_assessments", "laptopdiagnostics");
+                });
+
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>
                 {
                     b.Property<byte[]>("TokenHash")
@@ -705,6 +744,15 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.TechnicalAssessment", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Domain.DiagnosticReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

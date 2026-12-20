@@ -17,6 +17,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<DeviceIdentifier> Identifiers => Set<DeviceIdentifier>();
     public DbSet<DiagnosticReport> Reports => Set<DiagnosticReport>();
+    public DbSet<TechnicalAssessment> Assessments => Set<TechnicalAssessment>();
     public DbSet<HardwareSnapshot> Snapshots => Set<HardwareSnapshot>();
     public DbSet<BenchmarkResult> Benchmarks => Set<BenchmarkResult>();
     public DbSet<ReportImportConflict> Conflicts => Set<ReportImportConflict>();
@@ -60,6 +61,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         report.HasIndex(r => r.ImportedAtUtc);
         report.HasOne(r => r.Snapshot).WithOne().HasForeignKey<HardwareSnapshot>(s => s.ReportId);
         report.HasMany(r => r.Benchmarks).WithOne().HasForeignKey(b => b.ReportId);
+
+        var assessment = model.Entity<TechnicalAssessment>().ToTable("technical_assessments");
+        assessment.HasOne<DiagnosticReport>().WithMany().HasForeignKey(a => a.ReportId).OnDelete(DeleteBehavior.Restrict);
+        assessment.Property(a => a.Grade).HasConversion<string>();
+        assessment.Property(a => a.Details).HasColumnType("jsonb").HasConversion(
+            details => JsonSerializer.Serialize(details, (JsonSerializerOptions?)null),
+            json => JsonSerializer.Deserialize<AssessmentDetails>(json, (JsonSerializerOptions?)null)!);
+        assessment.HasIndex(a => new { a.ReportId, a.AssessedAtUtc, a.Id });
 
         var snapshot = model.Entity<HardwareSnapshot>().ToTable("hardware_snapshots");
         snapshot.HasKey(s => s.ReportId);

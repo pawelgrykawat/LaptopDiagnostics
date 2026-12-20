@@ -12,6 +12,11 @@ public sealed class ReportModel(AppDbContext db, DeviceRegistry registry) : Page
 {
     public Contracts.DiagnosticReport Data { get; private set; } = null!;
     public Guid? DeviceId { get; private set; }
+    public List<TechnicalAssessment> Assessments { get; private set; } = [];
+
+    private async Task LoadAssessmentsAsync(Guid id, CancellationToken ct) =>
+        Assessments = await db.Assessments.AsNoTracking().Where(a => a.ReportId == id)
+            .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id).ToListAsync(ct);
 
     public List<DeviceRow> Results { get; private set; } = [];
     public Device? Candidate { get; private set; }
@@ -31,6 +36,7 @@ public sealed class ReportModel(AppDbContext db, DeviceRegistry registry) : Page
         if (row == null) return NotFound();
         Data = DeviceHistory.Read(row.ContentJson);
         DeviceId = row.DeviceId;
+        await LoadAssessmentsAsync(id, ct);
         return Page();
     }
 
@@ -46,6 +52,7 @@ public sealed class ReportModel(AppDbContext db, DeviceRegistry registry) : Page
             .Select(r => r.ContentJson).SingleOrDefaultAsync(ct);
         if (json == null) return NotFound();
         Data = DeviceHistory.Read(json);
+        await LoadAssessmentsAsync(id, ct);
         if (candidate.HasValue)
         {
             Candidate = await db.Devices.AsNoTracking().Include(d => d.Identifiers)
