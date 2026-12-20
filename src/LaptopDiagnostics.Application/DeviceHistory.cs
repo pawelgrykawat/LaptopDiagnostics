@@ -35,10 +35,17 @@ public static class DeviceHistory
     }
 
     // Compare components as a multiset. The enumeration order and disk numbers may change.
+    private static bool IsInternalDisk(JsonElement item) =>
+        item.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String &&
+        role.GetString() == nameof(C.DiskRole.Internal);
+
+    public static string InternalDisksJson(JsonElement items) =>
+        JsonSerializer.Serialize(items.EnumerateArray().Where(IsInternalDisk).ToArray());
+
     public static string[] Components(string json, bool disks)
     {
         using var doc = JsonDocument.Parse(json);
-        return doc.RootElement.EnumerateArray().Select(item =>
+        return doc.RootElement.EnumerateArray().Where(item => !disks || IsInternalDisk(item)).Select(item =>
         {
             string? Field(string key) => item.TryGetProperty(key, out var field)
                 && field.TryGetProperty("status", out var state) && state.GetString() == "Ok"

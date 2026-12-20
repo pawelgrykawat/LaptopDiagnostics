@@ -6,7 +6,13 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
+using LaptopDiagnostics.Contracts;
 
+if (args.FirstOrDefault() == "create-certificate")
+{
+    Environment.ExitCode = await AgentCertificate.RunAsync(args);
+    return;
+}
 bool bootstrap = args.FirstOrDefault() == "create-admin";
 var builder = WebApplication.CreateBuilder(bootstrap ? [] : args);
 var testing = builder.Environment.IsEnvironment("Testing");
@@ -20,6 +26,9 @@ var connection = secrets.GetConnectionString(testing ? "TestConnection" : "Defau
 
 builder.Services.AddInfrastructure(testing ? DatabaseTarget.IntegrationTest : DatabaseTarget.Development, connection);
 builder.Services.AddRazorPages();
+var certificate = bootstrap ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
+builder.Services.AddSingleton(certificate);
+builder.Services.AddAgentApi();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 {
     options.User.RequireUniqueEmail = false;
@@ -54,6 +63,19 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
     options.Events.OnValidatePrincipal = async context =>
     {
+        // The anonymous health endpoint must work even when Identity cannot reach PostgreSQL.
+        if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor>() == null)
+        {
+            context.RejectPrincipal();
+            return;
+        }
+        if (context.HttpContext.Items.ContainsKey(typeof(DatabaseProbeResult)))
+        {
+            // Only choose the outage message from the protected ticket. Never authorize a request with it.
+            context.HttpContext.Items[typeof(PanelAvailability)] = context.Principal?.IsInRole(AccountRules.Admin);
+            context.RejectPrincipal();
+            return;
+        }
         var manager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
         var user = await manager.ValidateSecurityStampAsync(context.Principal);
         if (user is not { Active: true })
@@ -78,16 +100,30 @@ if (bootstrap)
 app.Use(async (context, next) =>
 {
     var remote = context.Connection.RemoteIpAddress;
-    if (remote != null && !System.Net.IPAddress.IsLoopback(remote))
+    var lan = certificate.Server is { } config && context.Connection.LocalPort == new Uri(config.Address).Port;
+    var api = context.Request.Path.StartsWithSegments(AgentApi.Prefix);
+    if ((lan && !api) || (remote != null && !System.Net.IPAddress.IsLoopback(remote) && !lan) ||
+        (api && !context.Request.IsHttps))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return;
     }
-    await next();
+    if (!api)
+    {
+        await next();
+        return;
+    }
+    try { await next(); }
+    catch (Exception) when (!context.Response.HasStarted && !context.RequestAborted.IsCancellationRequested)
+    {
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+    }
 });
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseMiddleware<PanelAvailability>();
 app.UseAuthentication();
 app.Use(async (context, next) =>
 {
@@ -103,6 +139,7 @@ app.Use(async (context, next) =>
 });
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapAgentApi();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>

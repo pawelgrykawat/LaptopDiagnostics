@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         network = IsNetwork(AppContext.BaseDirectory);
         session = new(new(AgentVersion, Environment.Version.ToString(),
             System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString()), admin, network);
+        ConfigureUpload();
     }
 
     private async void ReadDevice_Click(object sender, RoutedEventArgs e)
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
         using var cancellation = new CancellationTokenSource();
         activeRead = cancellation;
         session.BeginRead();
+        RefreshUpload();
         SaveReportButton.IsEnabled = false;
         ReadButton.IsEnabled = false;
         BenchmarkButton.IsEnabled = false;
@@ -97,18 +99,20 @@ public partial class MainWindow : Window
         {
             Confirmation.Visibility = Visibility.Collapsed;
             SaveReportButton.IsEnabled = session.CanSave;
+            RefreshUpload();
             ReadButton.IsEnabled = BenchmarkButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             return;
         }
         CancelButton.IsEnabled = false;
-        ReadStatus.Text = "Anulowanie odczytu…";
+        ReadStatus.Text = "Anulowanie operacji…";
         activeRead?.Cancel();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         activeRead?.Cancel();
+        uploader?.Dispose();
         base.OnClosed(e);
     }
 }

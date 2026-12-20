@@ -33,9 +33,13 @@ public sealed partial class ReportImportTests
         await using var host = WebTests.CreateHost();
         using var client = WebTests.Client(host);
         var employee = await LoginEmployee(host, client);
-        Assert.Contains(last.Id.ToString(), await client.GetStringAsync("/Review?number=2"));
-        using var response = await Post(client, "/Review?handler=Confirm",
-            new() { ["device"] = last.Id.ToString(), ["reason"] = "Test confirmation" });
+        using var filtered = await Post(client, "/", new() { ["number"] = "2", ["Status"] = "PendingReview" });
+        var html = WebUtility.HtmlDecode(await filtered.Content.ReadAsStringAsync());
+        Assert.Contains(last.Id.ToString(), html);
+        Assert.Contains("⚠ Wymaga weryfikacji", html);
+        Assert.DoesNotContain("Example", html);
+        using var response = await Post(client, $"/Device/{last.Id}?handler=Confirm",
+            new() { ["reason"] = "Test confirmation" });
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Empty(await Page(2));
         Assert.True(await db.Audit.AnyAsync(a => a.UserId == employee.Id && a.ObjectId == last.Id && a.Action == "ConfirmDevice"));
@@ -78,15 +82,15 @@ public sealed partial class ReportImportTests
         await using var host = WebTests.CreateHost();
         using var client = WebTests.Client(host);
         var employee = await LoginEmployee(host, client);
-        var list = await client.GetStringAsync("/Devices");
+        var list = await client.GetStringAsync("/");
         Assert.Contains("Example", list);
         Assert.DoesNotContain("SYNTHETIC-001", list);
         foreach (var query in new[] { " synthetic-001 ", "example", "MODEL" })
         {
-            using var found = await Post(client, "/Devices", new() { ["Query"] = query, ["Status"] = "Confirmed" });
+            using var found = await Post(client, "/", new() { ["Query"] = query, ["Status"] = "Confirmed" });
             Assert.Contains(report.DeviceId.ToString()!, await found.Content.ReadAsStringAsync());
         }
-        using var partial = await Post(client, "/Devices", new() { ["Query"] = "SYNTHETIC" });
+        using var partial = await Post(client, "/", new() { ["Query"] = "SYNTHETIC" });
         Assert.DoesNotContain(report.DeviceId.ToString()!, await partial.Content.ReadAsStringAsync());
         var path = $"/Report/{report.ReportId}";
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(path));
@@ -110,8 +114,17 @@ public sealed partial class ReportImportTests
         await using var host = WebTests.CreateHost();
         using var client = WebTests.Client(host);
         var employee = await LoginEmployee(host, client);
-        Assert.Contains("Brak wiarygodnych identyfikatorów", WebUtility.HtmlDecode(await client.GetStringAsync("/Review")));
-        string path = $"/Review/{id}";
+        var list = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+        Assert.Contains("⚠ Nieprzypisany raport — Example Model", list);
+        Assert.Contains($"/Report/{id}", list);
+        Assert.Contains($"/Device/{device}", list);
+        Assert.True(list.IndexOf($"/Report/{id}", StringComparison.Ordinal) < list.IndexOf($"/Device/{device}", StringComparison.Ordinal));
+        using var filtered = await Post(client, "/", new() { ["Status"] = "PendingReview" });
+        var onlyPending = await filtered.Content.ReadAsStringAsync();
+        Assert.Contains($"/Report/{id}", onlyPending);
+        Assert.DoesNotContain($"/Device/{device}", onlyPending);
+        Assert.Contains("Brak wiarygodnych identyfikatorów", WebUtility.HtmlDecode(await client.GetStringAsync($"/Report/{id}")));
+        string path = $"/Report/{id}";
         using var found = await Post(client, path + "?handler=Search", new() { ["Query"] = "synthetic-001" });
         Assert.Contains(device.ToString(), await found.Content.ReadAsStringAsync());
         using var compare = await Post(client, path + "?handler=Compare", new() { ["candidate"] = device.ToString(), ["show"] = "true" });
@@ -128,7 +141,7 @@ public sealed partial class ReportImportTests
         Assert.Equal(HttpStatusCode.OK, (await Assign(" ")).StatusCode);
         var submissions = await Task.WhenAll(Assign("Test decision"), Assign("Test decision"));
         Assert.All(submissions, result => Assert.Equal(HttpStatusCode.Redirect, result.StatusCode));
-        Assert.All(submissions, result => Assert.Equal("/Review", result.Headers.Location?.OriginalString));
+        Assert.All(submissions, result => Assert.Equal("/", result.Headers.Location?.OriginalString));
         var report = await db.Reports.SingleAsync(r => r.ReportId == id);
         Assert.Equal(device, report.DeviceId);
         Assert.Equal(AssignmentStatus.Assigned, report.Status);
@@ -136,7 +149,7 @@ public sealed partial class ReportImportTests
         var audit = await db.Audit.SingleAsync(a => a.Action == "AssignReport" && a.UserId == employee.Id && a.ObjectId == id);
         Assert.Contains("Test decision", audit.Result);
         Assert.Contains(device.ToString(), audit.Result);
-        Assert.DoesNotContain(id.ToString(), await client.GetStringAsync("/Review"));
+        Assert.DoesNotContain(id.ToString(), await client.GetStringAsync("/"));
     }
 
     [PostgreSqlFact]
@@ -156,12 +169,12 @@ public sealed partial class ReportImportTests
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var original = await db.Devices.Select(d => d.Id).SingleAsync();
-        using var comparison = await Post(client, $"/Review/{id}?handler=Compare", new() { ["candidate"] = original.ToString() });
+        using var comparison = await Post(client, $"/Report/{id}?handler=Compare", new() { ["candidate"] = original.ToString() });
         var masked = WebUtility.HtmlDecode(await comparison.Content.ReadAsStringAsync());
         Assert.Contains("Zgodne", masked);
         Assert.Contains("Różne", masked);
         Assert.DoesNotContain("SYNTHETIC-001", masked);
-        using var result = await Post(client, $"/Review/{id}?handler=Decide",
+        using var result = await Post(client, $"/Report/{id}?handler=Decide",
             new() { ["decision"] = "new", ["reason"] = "Test" });
         Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);
         Assert.Equal(2, await db.Devices.CountAsync());
@@ -172,27 +185,40 @@ public sealed partial class ReportImportTests
     }
 
     [PostgreSqlFact]
-    public async Task ConflictFilesAreAdminOnly()
+    public async Task ConflictIsRetainedWithoutAnInterfaceForEitherRole()
     {
         await Import(Sample);
         var bytes = Changed(root => root["agent"]!["version"] = "1.2.3");
-        await Import(bytes);
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var conflict = await db.Conflicts.SingleAsync();
         await using var host = WebTests.CreateHost();
         using var worker = WebTests.Client(host);
         await LoginEmployee(host, worker);
         Assert.DoesNotContain("Konflikty importu", await worker.GetStringAsync("/"));
-        Assert.Equal(HttpStatusCode.Forbidden, (await worker.GetAsync("/Conflicts")).StatusCode);
-        const string url = "/Conflicts?handler=Download";
-        Assert.Equal(HttpStatusCode.Forbidden, (await worker.PostAsync(url, new FormUrlEncodedContent(
-            new Dictionary<string, string> { ["id"] = conflict.Id.ToString() }))).StatusCode);
+        var html = await worker.GetStringAsync("/");
+        string token = Regex.Match(html, """name="__RequestVerificationToken"[^>]+value="([^"]+)""").Groups[1].Value;
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(token), "__RequestVerificationToken");
+        form.Add(new ByteArrayContent(bytes), "ReportFile", "conflict.json");
+        using var imported = await worker.PostAsync("/?handler=Import", form);
+        Assert.Equal(HttpStatusCode.OK, imported.StatusCode);
+        Assert.Contains("Ten raport już istnieje w systemie, a wgrywany plik różni się od oryginału — odrzucono. Jeśli laptop wymaga ponownego badania, uruchom agenta jeszcze raz.",
+            WebUtility.HtmlDecode(await imported.Content.ReadAsStringAsync()));
+        var conflict = await db.Conflicts.SingleAsync();
+        Assert.Equal(bytes, conflict.OriginalBytes);
+        Assert.Equal(Sample, (await db.Reports.SingleAsync()).OriginalBytes);
+        Assert.True(await db.Audit.AnyAsync(a => a.Action == "Import" && a.Result == "Conflict" && a.ObjectId == conflict.ReportId));
         using var admin = WebTests.Client(host);
         var account = await Create(host, AccountRules.Admin);
         await Login(admin, account.UserName!);
-        using var file = await Post(admin, url, new() { ["id"] = conflict.Id.ToString() });
-        Assert.Equal(bytes, await file.Content.ReadAsByteArrayAsync());
-        Assert.True(await db.Audit.AnyAsync(a => a.Action == "DownloadConflict" && a.UserId == account.Id && a.ObjectId == conflict.Id));
+        using var guest = WebTests.Client(host);
+        foreach (var client in new[] { admin, worker, guest })
+        {
+            foreach (var path in new[] { "/Devices", "/Import", "/Review", $"/Review/{conflict.ReportId}", "/Conflicts" })
+                Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync("/Conflicts?handler=Download",
+                new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = conflict.Id.ToString() }))).StatusCode);
+        }
+        Assert.DoesNotContain("Konflikty importu", await admin.GetStringAsync("/"));
     }
 }

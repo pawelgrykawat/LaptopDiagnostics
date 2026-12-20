@@ -90,14 +90,25 @@ public static class ReportView
         foreach (var g in i.Graphics.Items)
             yield return ("GPU", $"{Read(g.Name)} · sterownik {Read(g.DriverVersion)}");
         if (i.Disks.Disks.Status != ReadingStatus.Ok) yield return ("Dyski", State(i.Disks.Disks.Status));
-        foreach (var d in i.Disks.Disks.Items)
-        {
-            var bus = d.BusType.TryGetValue(out var code) ? code switch
-            {
-                3 => "ATA", 7 => "USB", 8 => "RAID", 10 => "SAS", 11 => "SATA", 12 => "SD",
-                13 => "MMC", 17 => "NVMe", _ => code.ToString()
-            } : Read(d.BusType);
-            yield return ("Dysk", $"{Read(d.FriendlyName)} · {Read(d.Model)} · {Read(d.Size)} · {bus}");
-        }
+        foreach (var d in i.Disks.Disks.Items.Where(d => d.Role == DiskRole.Internal))
+            yield return ("Dysk", Disk(d));
     }
+
+    public static string Disk(PhysicalDisk d)
+    {
+        var bus = d.BusType.TryGetValue(out var code) ? code switch
+        {
+            3 => "ATA", 7 => "USB", 8 => "RAID", 10 => "SAS", 11 => "SATA", 12 => "SD",
+            13 => "MMC", 17 => "NVMe", _ => code.ToString()
+        } : Read(d.BusType);
+        return $"{Read(d.FriendlyName)} · {Read(d.Model)} · {Read(d.Size)} · {bus}";
+    }
+
+    public static string DiskRoleLabel(DiskRole role) => role switch
+    {
+        DiskRole.AgentDisk => "Nośnik agenta",
+        DiskRole.ExternalUsb => "Zewnętrzny USB",
+        DiskRole.Undetermined => "Rola nieustalona",
+        _ => "Wewnętrzny"
+    };
 }

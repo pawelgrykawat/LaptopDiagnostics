@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 namespace LaptopDiagnostics.Infrastructure;
 
 public sealed record DeviceRow(Guid Id, IdentificationStatus Status, string? Manufacturer, string? Model,
-    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers);
+    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport);
 
 public sealed class DeviceRegistry(AppDbContext db)
 {
     public const int PageSize = 20;
     public async Task<List<DeviceRow>> SearchAsync(string? query, IdentificationStatus? status,
-        DateOnly? from, DateOnly? to, bool oldest, int page, CancellationToken ct)
+        DateOnly? from, DateOnly? to, bool oldest, int page, CancellationToken ct, bool includeUnassigned = false)
     {
         var devices = db.Devices.AsNoTracking();
         if (status.HasValue) devices = devices.Where(d => d.Status == status);
@@ -29,9 +29,25 @@ public sealed class DeviceRegistry(AppDbContext db)
                    from last in db.Reports.Where(r => r.DeviceId == device.Id)
                        .OrderByDescending(r => r.CreatedAtUtc).ThenByDescending(r => r.ReportId)
                        .Take(1).DefaultIfEmpty()
-                   select new { device.Id, device.Status, last.Snapshot.Manufacturer, last.Snapshot.Model,
+                   select new { device.Id, Pending = device.Status == IdentificationStatus.PendingReview, last.Snapshot.Manufacturer, last.Snapshot.Model,
                        last.Snapshot.Family, Last = (DateTimeOffset?)last.CreatedAtUtc,
-                       Count = db.Reports.Count(r => r.DeviceId == device.Id), HasIdentifiers = device.Identifiers.Any() };
+                       Count = db.Reports.Count(r => r.DeviceId == device.Id), HasIdentifiers = device.Identifiers.Any(),
+                       IsReport = false };
+        if (includeUnassigned && status != IdentificationStatus.Confirmed)
+        {
+            var pending = db.Reports.Where(r => r.Status == AssignmentStatus.PendingIdentification && r.DeviceId == null);
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                string term = query.Trim().ToUpperInvariant();
+                pending = pending.Where(r => r.Snapshot.Manufacturer!.ToUpper() == term || r.Snapshot.Model!.ToUpper() == term);
+            }
+            rows = rows.Concat(pending.Select(r => new
+            {
+                Id = r.ReportId, Pending = true, r.Snapshot.Manufacturer,
+                r.Snapshot.Model, r.Snapshot.Family, Last = (DateTimeOffset?)r.CreatedAtUtc,
+                Count = 1, HasIdentifiers = false, IsReport = true
+            }));
+        }
         if (from is DateOnly start)
         {
             var min = new DateTimeOffset(start.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
@@ -42,19 +58,19 @@ public sealed class DeviceRegistry(AppDbContext db)
             var max = new DateTimeOffset(end.ToDateTime(TimeOnly.MaxValue), TimeSpan.Zero);
             rows = rows.Where(r => r.Last <= max);
         }
-        var ordered = oldest ? rows.OrderBy(r => r.Last) : rows.OrderByDescending(r => r.Last);
+        var prioritized = rows.OrderByDescending(r => r.IsReport);
+        var ordered = oldest ? prioritized.ThenBy(r => r.Last) : prioritized.ThenByDescending(r => r.Last);
         return await ordered.ThenBy(r => r.Id).Skip((Math.Clamp(page, 1, 10000000) - 1) * PageSize)
-            .Take(PageSize + 1).Select(r => new DeviceRow(r.Id, r.Status, r.Manufacturer, r.Model,
-                r.Family, r.Count, r.Last, r.HasIdentifiers)).ToListAsync(ct);
+            .Take(PageSize + 1).Select(r => new DeviceRow(r.Id,
+                r.Pending ? IdentificationStatus.PendingReview : IdentificationStatus.Confirmed, r.Manufacturer, r.Model,
+                r.Family, r.Count, r.Last, r.HasIdentifiers, r.IsReport)).ToListAsync(ct);
     }
 
-    public async Task<byte[]?> DownloadAsync(Guid id, Guid actor, bool conflict, CancellationToken ct)
+    public async Task<byte[]?> DownloadAsync(Guid id, Guid actor, CancellationToken ct)
     {
-        var bytes = conflict
-            ? await db.Conflicts.Where(c => c.Id == id).Select(c => c.OriginalBytes).SingleOrDefaultAsync(ct)
-            : await db.Reports.Where(r => r.ReportId == id).Select(r => r.OriginalBytes).SingleOrDefaultAsync(ct);
+        var bytes = await db.Reports.Where(r => r.ReportId == id).Select(r => r.OriginalBytes).SingleOrDefaultAsync(ct);
         if (bytes == null) return null;
-        db.Record(actor, conflict ? "DownloadConflict" : "DownloadReport", id);
+        db.Record(actor, "DownloadReport", id);
         await db.SaveChangesAsync(ct);
         return bytes;
     }

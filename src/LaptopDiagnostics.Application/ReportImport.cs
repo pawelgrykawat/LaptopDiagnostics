@@ -22,7 +22,7 @@ public interface IReportStore
 
 public sealed class ReportImport(IReportStore store)
 {
-    public const int MaxBytes = 5 * 1024 * 1024;
+    public const int MaxBytes = Contract.AgentApi.MaxBytes;
 
     public async Task<ImportResult> ImportAsync(ReadOnlyMemory<byte> bytes, ImportChannel channel,
         CancellationToken token = default, Guid? importedBy = null)
@@ -106,7 +106,7 @@ public sealed class ReportImport(IReportStore store)
             RamBytes = ram.ModuleTotal.TryGetValue(out var total) ? total?.Bytes : null,
             RamModuleCount = ram.Modules.Problem == null && ram.Modules.ErrorMessage == null ? ram.Modules.Items.Count : null,
             GraphicsJson = source.GetProperty("graphics").GetProperty("items").GetRawText(),
-            DisksJson = source.GetProperty("disks").GetProperty("disks").GetProperty("items").GetRawText()
+            DisksJson = DeviceHistory.InternalDisksJson(source.GetProperty("disks").GetProperty("disks").GetProperty("items"))
         };
     }
 

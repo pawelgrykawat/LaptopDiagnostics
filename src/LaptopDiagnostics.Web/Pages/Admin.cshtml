@@ -2,6 +2,16 @@
 @model LaptopDiagnostics.Web.Pages.AdminModel
 @{ ViewData["Title"] = "Administracja"; }
 <h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<section class="sheet">
+    <h2>Konfiguracja agenta</h2>
+    @if (Model.Server is { } server)
+    {
+        <p>Adres serwera <strong>@server.Address</strong></p>
+        <p>Odcisk SHA-256 <code>@server.CertificateSha256</code></p>
+        <a class="btn btn-outline-primary" asp-page-handler="Configuration">Pobierz serwer.json</a>
+    }
+    else { <p>Brak aktywnego adresu LAN. Sprawdź adres komputera i konfigurację create-certificate.</p> }
+</section>
 <form method="post" asp-page-handler="Create" class="bg-white border rounded-4 shadow-sm p-4 d-grid gap-3">
     <h2 class="h4">Nowe konto</h2>
     <label>Login

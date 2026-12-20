@@ -68,15 +68,21 @@ public sealed class WebTests
     }
 
     [PostgreSqlFact]
-    public async Task HomeShowsPostgreSqlVersion()
+    public async Task HomeShowsLaptopListAndImportInsteadOfDatabaseVersion()
     {
         await using var host = CreateHost();
         using var client = Client(host);
         await AccountTests.LoginEmployee(host, client);
         var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
         Assert.Contains("LaptopDiagnostics — system główny", html);
-        Assert.Contains("Dostępna", html);
-        Assert.Contains("Wersja serwera PostgreSQL 18.", html);
+        Assert.Contains("Laptopy", html);
+        Assert.Contains("Importuj raport", html);
+        Assert.Contains("Tylko wymagające weryfikacji", html);
+        Assert.Contains("Ostatnie badanie (UTC)", html);
+        Assert.DoesNotContain("Wersja serwera PostgreSQL", html);
+        using var scope = host.Services.CreateScope();
+        var probe = scope.ServiceProvider.GetRequiredService<IDatabaseProbe>();
+        Assert.Equal(18, (await probe.ProbeAsync(default)).ServerVersion?.Major);
         Assert.DoesNotContain("Password=", html, StringComparison.OrdinalIgnoreCase);
         AssertTestDatabase(host);
     }
@@ -99,12 +105,54 @@ public sealed class WebTests
         await using var host = CreateHost(offline: true);
         using var client = Client(host);
         Assert.Equal("Testing", host.Services.GetRequiredService<IWebHostEnvironment>().EnvironmentName);
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
-        Assert.Contains("Niedostępna", page);
-        Assert.Contains("Odmowa uwierzytelnienia.", page);
+        foreach (var path in new[] { "/", "/Profile", "/Login", "/Logout", $"/Report/{Guid.NewGuid()}" })
+        {
+            using var response = await client.GetAsync(path);
+            var page = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Contains("alert-danger", page);
+            Assert.Contains("Baza danych jest niedostępna.", page);
+            Assert.DoesNotContain("Odmowa uwierzytelnienia.", page);
+            Assert.DoesNotContain("28P01", page);
+        }
         using var result = await client.GetAsync("/health");
         Assert.Equal(HttpStatusCode.ServiceUnavailable, result.StatusCode);
         Assert.Equal("Unhealthy — Odmowa uwierzytelnienia.", await result.Content.ReadAsStringAsync());
+    }
+
+    [PostgreSqlFact]
+    public async Task OutageBannerRestrictsCauseToAdminAndSessionsRecover()
+    {
+        var probe = new SwitchingProbe();
+        await using var original = CreateHost();
+        await using var host = original.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton<IDatabaseProbe>(probe))));
+        using var admin = Client(host);
+        using var employee = Client(host);
+        var account = await AccountTests.Create(host, AccountRules.Admin);
+        await AccountTests.Login(admin, account.UserName!);
+        await AccountTests.LoginEmployee(host, employee);
+        probe.Offline = true;
+        foreach (var client in new[] { admin, employee })
+        {
+            using var response = await client.GetAsync("/Profile");
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            var page = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Contains("Baza danych jest niedostępna.", page);
+            Assert.Equal(client == admin, page.Contains("Odmowa uwierzytelnienia."));
+            Assert.DoesNotContain("Zapisz PIN", page);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/health")).StatusCode);
+        }
+        probe.Offline = false;
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/Admin")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await employee.GetAsync("/Profile")).StatusCode);
+    }
+
+    private sealed class SwitchingProbe : IDatabaseProbe
+    {
+        public bool Offline { get; set; }
+        public Task<DatabaseProbeResult> ProbeAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(Offline ? DatabaseProbeResult.Failed(DatabaseFailure.AuthenticationDenied)
+                : new DatabaseProbeResult(new Version(18, 0), DatabaseFailure.None));
     }
 
     private sealed class OfflineProbe : IDatabaseProbe

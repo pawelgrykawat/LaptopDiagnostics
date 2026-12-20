@@ -108,8 +108,8 @@ public sealed class AccountTests
     {
         await using var host = CreateHost();
         using var client = Client(host);
-        foreach (var path in new[] { "/", "/Index", "/Import", "/Profile", "/ChangePassword", "/Admin",
-            "/Devices", "/Review", "/Conflicts", $"/Device/{Guid.NewGuid()}", $"/Report/{Guid.NewGuid()}", $"/Review/{Guid.NewGuid()}" })
+        foreach (var path in new[] { "/", "/Index", "/Profile", "/ChangePassword", "/Admin",
+            $"/Device/{Guid.NewGuid()}", $"/Report/{Guid.NewGuid()}" })
         {
             using var response = await client.GetAsync(path);
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
@@ -207,7 +207,7 @@ public sealed class AccountTests
         Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
         var id = await db.Users.Where(u => u.UserName == login).Select(u => u.Id).SingleAsync();
         Assert.Equal("/ChangePassword", (await Login(worker, login)).Headers.Location?.OriginalString);
-        Assert.Equal("/ChangePassword", (await worker.GetAsync("/Import")).Headers.Location?.OriginalString);
+        Assert.Equal("/ChangePassword", (await worker.GetAsync("/")).Headers.Location?.OriginalString);
         const string shortPassword = "abcdefghijk";
         using var rejected = await Post(worker, "/ChangePassword", new()
             { ["current"] = Secret, ["password"] = shortPassword, ["confirm"] = shortPassword });

@@ -8,6 +8,7 @@
                 <Button x:Name="ReadButton" Click="ReadDevice_Click">Odczytaj dane urządzenia</Button>
                 <Button x:Name="BenchmarkButton" Click="PrepareBenchmarks_Click" Margin="8,0,0,0">Uruchom testy wydajności</Button>
                 <Button x:Name="SaveReportButton" Click="SaveReport_Click" IsEnabled="False" Margin="8,0,0,0">Zapisz raport</Button>
+                <Button x:Name="SendButton" Click="Send_Click" IsEnabled="False" ToolTipService.ShowOnDisabled="True" Margin="8,0,0,0">Wyślij do systemu</Button>
                 <Button x:Name="CancelButton" Click="CancelRead_Click" IsEnabled="False" Margin="8,0,0,0">Anuluj</Button>
             </WrapPanel>
             <StackPanel x:Name="Confirmation" Visibility="Collapsed" Margin="0,10,0,0">

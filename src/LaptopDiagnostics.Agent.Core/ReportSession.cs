@@ -14,6 +14,14 @@ public sealed class ReportSession(AgentInfo agent, bool administrator, bool netw
     private string? name;
     public string? SavedPath { get; private set; }
     public bool CanSave => inventory != null;
+    public bool CanSend => SavedPath != null && snapshot != null;
+
+    internal byte[] VerifiedBytes()
+    {
+        if (SavedPath == null || snapshot == null) throw new InvalidOperationException();
+        new ReportFiles().Verify(SavedPath, snapshot);
+        return snapshot;
+    }
 
     public void BeginRead()
     {

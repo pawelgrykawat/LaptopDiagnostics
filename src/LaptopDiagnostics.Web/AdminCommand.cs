@@ -34,7 +34,7 @@ public static class AdminCommand
         return error == null ? 0 : 1;
     }
 
-    private static string ReadHidden(string prompt)
+    internal static string ReadHidden(string prompt)
     {
         Console.Write(prompt);
         var input = new StringBuilder();

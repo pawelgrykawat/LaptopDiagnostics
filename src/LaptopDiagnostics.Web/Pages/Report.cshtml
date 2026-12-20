@@ -12,13 +12,17 @@
 {
     <a asp-page="/Device" asp-route-id="@Model.DeviceId">← Historia urządzenia</a>
 }
-else { <a asp-page="/Review" asp-route-id="@data.ReportId">Do weryfikacji</a> }
+else { <a asp-page="/Index">← Laptopy</a> }
 <div class="d-flex flex-wrap gap-3 justify-content-between my-3">
     <h1 class="h3">Badanie · @data.CreatedAtUtc.UtcDateTime.ToString("dd.MM.yyyy HH:mm:ss") UTC</h1>
     <form method="post" asp-page-handler="Download" asp-route-id="@data.ReportId">
         <button class="btn btn-primary">Pobierz oryginalny raport</button>
     </form>
 </div>
+@if (Model.DeviceId == null)
+{
+    <partial name="_Verification" model="Model" />
+}
 <section class="sheet">
     <h2>Konfiguracja</h2>
     <dl class="row mb-0">
@@ -28,6 +32,16 @@ else { <a asp-page="/Review" asp-route-id="@data.ReportId">Do weryfikacji</a> }
         }
     </dl>
 </section>
+@if (data.Inventory.Disks.Disks.Items.Any(d => d.Role != C.DiskRole.Internal))
+{
+    <section class="sheet">
+        <h2>Podłączone nośniki</h2>
+        @foreach (var disk in data.Inventory.Disks.Disks.Items.Where(d => d.Role != C.DiskRole.Internal))
+        {
+            <p>@DiskRoleLabel(disk.Role) · @Disk(disk)</p>
+        }
+    </section>
+}
 <section class="sheet">
     <h2>Bateria</h2>
     @if (battery.Batteries.Count + battery.Problems.Count + battery.Estimates.Count == 0) { <p>@Missing</p> }

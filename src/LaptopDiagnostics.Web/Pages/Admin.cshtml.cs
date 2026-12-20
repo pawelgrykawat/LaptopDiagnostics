@@ -9,8 +9,12 @@ namespace LaptopDiagnostics.Web.Pages;
 
 [Authorize(Roles = AccountRules.Admin)]
 public sealed class AdminModel(AppDbContext db, StaffAccounts accounts, UserManager<ApplicationUser> users,
-    SignInManager<ApplicationUser> signIn) : PageModel
+    SignInManager<ApplicationUser> signIn, AgentCertificate certificate) : PageModel
 {
+    public Contracts.AgentServer? Server => certificate.Server;
+    public IActionResult OnGetConfiguration() => Server == null ? NotFound() :
+        File(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(Server, System.Text.Json.JsonSerializerOptions.Web),
+            "application/json", "serwer.json");
     public Guid Actor => Guid.Parse(users.GetUserId(User)!);
     public List<ApplicationUser> Staff { get; private set; } = [];
     public HashSet<Guid> Admins { get; private set; } = [];

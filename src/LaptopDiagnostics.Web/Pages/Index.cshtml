@@ -1,30 +1,90 @@
 @page
 @model LaptopDiagnostics.Web.Pages.IndexModel
-@{
-    ViewData["Title"] = "Start";
-    bool online = Model.Result.IsAvailable;
-}
-<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-    <h1 class="h2 fw-semibold mb-0">Stan systemu</h1>
-    <div><a class="btn btn-outline-primary" asp-page="/Devices">Przeglądaj urządzenia</a>
-        <a class="btn btn-primary" href="/Import">Import raportu</a></div>
-</div>
-<section class="bg-white border rounded-4 p-4 shadow-sm" aria-labelledby="db">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <h3 id="db" class="h5 fw-semibold mb-0">Baza danych PostgreSQL</h3>
-        <span class="badge rounded-pill px-3 py-2 @(online ? "text-success-emphasis bg-success-subtle" : "text-danger-emphasis bg-danger-subtle")">
-            @(online ? "Dostępna" : "Niedostępna")
-        </span>
+@{ ViewData["Title"] = "Laptopy"; }
+<h1 class="h2 mb-3">Laptopy</h1>
+<details class="mb-4">
+    <summary class="btn btn-primary px-4">Importuj raport</summary>
+    <form asp-page-handler="Import" method="post" enctype="multipart/form-data" asp-antiforgery="true" class="mt-2 bg-white border rounded-4 p-4 shadow-sm">
+        <label asp-for="ReportFile" class="form-label fw-semibold">Raport JSON agenta</label>
+        <input asp-for="ReportFile" type="file" accept=".json,application/json" class="form-control" required>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-3">
+            <small class="text-secondary">Schemat 1.0 · maksymalnie 5 MiB</small>
+            <button class="btn btn-primary px-4" type="submit">Wgraj plik</button>
+        </div>
+    </form>
+</details>
+@if (Model.Outcome is { } result)
+{
+    string style = result.Status switch
+    {
+        ImportStatus.Imported => "success", ImportStatus.AlreadyImported => "info",
+        ImportStatus.Conflict => "warning", _ => "danger"
+    };
+    string message = result.Status switch
+    {
+        ImportStatus.Imported => "Zaimportowano raport.",
+        ImportStatus.AlreadyImported => "Raport już zaimportowano.",
+        ImportStatus.Conflict => "Ten raport już istnieje w systemie, a wgrywany plik różni się od oryginału — odrzucono. Jeśli laptop wymaga ponownego badania, uruchom agenta jeszcze raz.",
+        _ => $"Odrzucono. {result.Reason}"
+    };
+    <div class="alert alert-@style mt-4" role="status">
+        <strong>@message</strong>
+        @if (result.Status != ImportStatus.Conflict && result.Match.HasValue)
+        {
+            @(result.Match switch
+            {
+                MatchKind.New => "Nowe urządzenie.",
+                MatchKind.Existing => "Istniejące urządzenie.",
+                _ => "Raport wymaga weryfikacji."
+            })
+        }
     </div>
-    <p class="text-secondary my-3">
-        @if (online)
-        {
-            <span>Wersja serwera PostgreSQL @Model.Result.ServerVersion</span>
-        }
-        else
-        {
-            <span>@Model.StatusDescription</span>
-        }
-    </p>
-    <a class="btn btn-outline-primary" href="/">Sprawdź ponownie</a>
-</section>
+}
+<form method="post">
+    <div class="sheet row g-3 mx-0 pt-1">
+        <label class="col-lg-5">Producent, model, numer seryjny lub UUID
+            <input asp-for="Query" class="form-control" placeholder="Dokładna wartość" autocomplete="off" maxlength="256">
+        </label>
+        <label class="col-lg-4">Identyfikacja
+            <select asp-for="Status" class="form-select"><option value="">Wszystkie</option><option value="Confirmed">Potwierdzone</option><option value="PendingReview">Tylko wymagające weryfikacji</option></select>
+        </label>
+        <label class="col-lg-3">Kolejność badań
+            <select asp-for="Oldest" class="form-select"><option value="false">Od najnowszego</option><option value="true">Od najstarszego</option></select>
+        </label>
+        <label class="col-sm-4">Ostatnie badanie od (UTC)<input asp-for="FromDate" type="date" class="form-control"></label>
+        <label class="col-sm-4">Do (UTC)<input asp-for="ToDate" type="date" class="form-control"></label>
+        <div class="col-sm-4 align-self-end"><button class="btn btn-primary px-4" name="number" value="1">Szukaj</button> <a asp-page="/Index" class="btn btn-link">Wyczyść</a></div>
+    </div>
+    <div class="sheet table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Producent</th><th>Model</th><th>Rodzina</th><th>Badania</th><th>Ostatnie badanie (UTC)</th><th>Identyfikacja</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows.Take(DeviceRegistry.PageSize))
+            {
+                if (row.IsReport)
+                {
+                    <tr class="table-warning"><td colspan="6">
+                        <a class="fw-semibold text-dark" asp-page="/Report" asp-route-id="@row.Id">⚠ Nieprzypisany raport — @(row.Manufacturer ?? "—") @(row.Model ?? "—"), @row.Last?.ToString("dd.MM.yyyy HH:mm") UTC</a>
+                    </td></tr>
+                    continue;
+                }
+                <tr><td>@(row.Manufacturer ?? "—")</td><td><a asp-page="/Device" asp-route-id="@row.Id">@(row.Model ?? "Szczegóły")</a></td>
+                    <td>@(row.Family ?? "—")</td><td>@row.Count</td><td>@(row.Last?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                    <td>
+                        @if (row.Status == IdentificationStatus.PendingReview)
+                        {
+                            <a class="text-warning-emphasis fw-semibold" asp-page="/Device" asp-route-id="@row.Id">⚠ Wymaga weryfikacji</a>
+                        }
+                        else { <span>Potwierdzone</span> }
+                    </td></tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.Rows.Count == 0) { <p>Brak laptopów i raportów spełniających kryteria.</p> }
+        <div class="d-flex align-items-center gap-3">
+            @if (Model.Number > 1) { <button class="btn btn-outline-primary" name="number" value="@(Model.Number - 1)">Poprzednia</button> }
+            <span>Strona @Model.Number</span>
+            @if (Model.Rows.Count > DeviceRegistry.PageSize) { <button class="btn btn-outline-primary" name="number" value="@(Model.Number + 1)">Następna</button> }
+        </div>
+    </div>
+</form>

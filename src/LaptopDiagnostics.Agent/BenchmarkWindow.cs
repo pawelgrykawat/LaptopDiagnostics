@@ -22,6 +22,7 @@ public partial class MainWindow
             ? "\nWyniki na baterii nie są porównywalne z wynikami przy zasilaczu" : "");
         Confirmation.Visibility = Visibility.Visible;
         SaveReportButton.IsEnabled = false;
+        SendButton.IsEnabled = false;
         CancelButton.IsEnabled = true;
         ReadButton.IsEnabled = BenchmarkButton.IsEnabled = false;
     }
@@ -89,6 +90,7 @@ public partial class MainWindow
         {
             activeRead = null;
             SaveReportButton.IsEnabled = session.CanSave;
+            RefreshUpload();
             BenchmarkButton.IsEnabled = ReadButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             BenchmarkBar.Visibility = Visibility.Collapsed;

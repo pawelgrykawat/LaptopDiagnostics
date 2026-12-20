@@ -92,6 +92,15 @@ public sealed class PinVerifier(AppDbContext db, AgentPin pins)
     public async Task<bool> VerifyAsync(Guid id, string pin, CancellationToken token = default)
     {
         await using var tx = await db.Database.BeginTransactionAsync(token);
+        bool success = await VerifyLockedAsync(id, pin, token);
+        await db.SaveChangesAsync(token);
+        await tx.CommitAsync(token);
+        return success;
+    }
+
+    // Hold the user row until the caller commits both the attempt and any new session.
+    internal async Task<bool> VerifyLockedAsync(Guid id, string pin, CancellationToken token)
+    {
         var user = await db.Users.FromSqlInterpolated(
             $"SELECT * FROM laptopdiagnostics.users WHERE id = {id} FOR UPDATE").SingleOrDefaultAsync(token);
         if (user == null) return false;
@@ -99,8 +108,6 @@ public sealed class PinVerifier(AppDbContext db, AgentPin pins)
         int before = user.PinFailures;
         bool success = pins.Check(user, pin);
         if (before < 5 && user.PinFailures == 5) db.Record(id, "PinLocked", id);
-        await db.SaveChangesAsync(token);
-        await tx.CommitAsync(token);
         return success;
     }
 }

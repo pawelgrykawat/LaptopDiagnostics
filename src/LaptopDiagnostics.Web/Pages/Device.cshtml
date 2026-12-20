@@ -4,10 +4,10 @@
     ViewData["Title"] = "Szczegóły urządzenia";
     var latest = Model.Studies.LastOrDefault()?.Hardware;
 }
-<a asp-page="/Devices">← Urządzenia</a>
+<a asp-page="/Index">← Laptopy</a>
 <h1 class="h2 my-3">@(latest?.Manufacturer ?? "Urządzenie") @latest?.Model</h1>
 <section class="sheet">
-    <h2>@(latest?.Family ?? "Brak danych o rodzinie") · @(Model.Device.Status == IdentificationStatus.Confirmed ? "Potwierdzone" : "Do weryfikacji")</h2>
+    <h2>@(latest?.Family ?? "Brak danych o rodzinie") · @(Model.Device.Status == IdentificationStatus.Confirmed ? "Potwierdzone" : "Wymaga weryfikacji")</h2>
     @foreach (var key in Model.Device.Identifiers)
     {
         <p>@(key.Kind == IdentifierKind.SerialNumber ? "Numer seryjny" : "UUID") <code>@(Model.Reveal ? key.Value : DeviceHistory.Mask(key.Value))</code></p>
@@ -19,37 +19,42 @@
     }
     else { <a asp-page="/Device" asp-route-id="@Model.Device.Id">Ukryj</a> }
 </section>
-<section class="sheet table-responsive">
-    <h2>Badania (@Model.Studies.Count)</h2>
-    <table class="table"><thead><tr><th>Badanie (UTC)</th><th>Zaimportował</th><th>Kanał</th><th>Ukończone benchmarki</th><th>Stan</th></tr></thead>
-    <tbody>
-    @foreach (var study in Model.Studies.AsEnumerable().Reverse())
-    {
-        <tr><td><a asp-page="/Report" asp-route-id="@study.Hardware.ReportId">@study.Date.ToString("dd.MM.yyyy HH:mm:ss")</a></td>
-            <td>@(study.Author ?? "—")</td><td>@(study.Channel == ImportChannel.File ? "Plik" : "API")</td><td>@study.Completed</td>
-            <td>@(study.Status == AssignmentStatus.Assigned ? "Przypisano" : "Do weryfikacji")</td></tr>
-    }
-    </tbody></table>
-</section>
-<h2 class="h4 mb-3">Historia konfiguracji</h2>
-@for (int i = 0; i < Model.Studies.Count; i++)
+@if (Model.Device.Status == IdentificationStatus.PendingReview)
 {
-    var study = Model.Studies[i];
-    var hw = study.Hardware;
     <section class="sheet">
-        <h2>@study.Date.ToString("dd.MM.yyyy HH:mm:ss") UTC</h2>
-        @if (i > 0)
+        <h2 class="text-warning-emphasis">⚠ Wymaga weryfikacji</h2>
+        <p>@(Model.Device.Identifiers.Count == 0 ? "Brak wiarygodnych identyfikatorów" : "Identyfikatory wymagają potwierdzenia")</p>
+        <form method="post" asp-page-handler="Confirm" asp-route-id="@Model.Device.Id">
+            <partial name="_Reason" />
+            <button class="btn btn-primary">Potwierdź jako nowe urządzenie</button>
+        </form>
+    </section>
+}
+<h2 class="h4 mb-3">Historia konfiguracji · Badania (@Model.Studies.Count)</h2>
+@foreach (var group in Model.Configurations)
+{
+    var first = group.Studies[0];
+    var hw = first.Hardware;
+    <section class="sheet">
+        <h2>Konfiguracja od @first.Date.ToString("dd.MM.yyyy HH:mm:ss") UTC</h2>
+        @foreach (var change in group.Changes)
         {
-            var changes = DeviceHistory.Changes(Model.Studies[i - 1].Hardware, hw);
-            @if (changes.Count == 0) { <p class="text-secondary">Bez zmian w porównywanych polach.</p> }
-            @foreach (var change in changes)
-            {
-                <p class="change"><strong>@change.Component</strong> @(string.IsNullOrEmpty(change.Before) ? "—" : change.Before) → @(string.IsNullOrEmpty(change.After) ? "—" : change.After)</p>
-            }
+            <p class="change"><strong>@change.Component</strong> @(string.IsNullOrEmpty(change.Before) ? "—" : change.Before) → @(string.IsNullOrEmpty(change.After) ? "—" : change.After)</p>
         }
         <p>@(hw.CpuName ?? "Brak danych CPU") · RAM @(hw.RamBytes.HasValue ? $"{hw.RamBytes / 1073741824m:0.##} GiB" : "—") · moduły @(hw.RamModuleCount?.ToString() ?? "—")</p>
         <p>GPU · @string.Join(", ", DeviceHistory.Components(hw.GraphicsJson, false).DefaultIfEmpty("—"))</p>
         <p>Dyski · @string.Join(", ", DeviceHistory.Components(hw.DisksJson, true).DefaultIfEmpty("—"))</p>
-        <a asp-page="/Report" asp-route-id="@hw.ReportId">Szczegóły badania</a>
+        <div class="table-responsive">
+            <table class="table"><thead><tr><th>Badanie (UTC)</th><th>Zaimportował</th><th>Kanał</th><th>Ukończone benchmarki</th><th>Stan</th></tr></thead>
+            <tbody>
+            @foreach (var study in group.Studies)
+            {
+                <tr><td><a asp-page="/Report" asp-route-id="@study.Hardware.ReportId">@study.Date.ToString("dd.MM.yyyy HH:mm:ss")</a></td>
+                    <td>@(study.Author ?? "—")</td><td>@(study.Channel == ImportChannel.File ? "Plik" : "API")</td><td>@study.Completed</td>
+                    <td>@(study.Status == AssignmentStatus.Assigned ? "Przypisano" : "Wymaga weryfikacji")</td></tr>
+            }
+            </tbody></table>
+        </div>
     </section>
 }
+@if (Model.Configurations.Count == 0) { <p>Brak badań.</p> }

@@ -309,6 +309,43 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                     b.ToTable("report_import_conflicts", "laptopdiagnostics");
                 });
 
+            modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>
+                {
+                    b.Property<byte[]>("TokenHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_utc");
+
+                    b.Property<DateTimeOffset>("PinChangedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pin_changed_at_utc");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scope");
+
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("security_stamp");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("TokenHash");
+
+                    b.HasIndex("ExpiresUtc");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("agent_sessions", "laptopdiagnostics");
+                });
+
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -667,6 +704,15 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                     b.HasOne("LaptopDiagnostics.Domain.DiagnosticReport", null)
                         .WithMany()
                         .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

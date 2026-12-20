@@ -24,6 +24,7 @@ public partial class MainWindow
     private async void SaveReport_Click(object sender, RoutedEventArgs e)
     {
         saving = true;
+        SendButton.IsEnabled = false;
         SaveReportButton.IsEnabled = ReadButton.IsEnabled = BenchmarkButton.IsEnabled = false;
         try
         {
@@ -66,6 +67,7 @@ public partial class MainWindow
         finally
         {
             saving = false;
+            RefreshUpload();
             SaveReportButton.IsEnabled = ReadButton.IsEnabled = BenchmarkButton.IsEnabled = true;
         }
     }

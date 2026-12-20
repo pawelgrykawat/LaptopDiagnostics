@@ -5,7 +5,7 @@ using LaptopDiagnostics.Contracts;
 
 namespace LaptopDiagnostics.Agent.Tests;
 
-public sealed class ReportTests
+public sealed partial class ReportTests
 {
     private static readonly System.Text.Json.Serialization.Metadata.JsonTypeInfo<DiagnosticReport> Type =
         ReportJsonContext.Default.DiagnosticReport;

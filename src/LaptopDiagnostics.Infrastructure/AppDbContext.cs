@@ -10,6 +10,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<AuditLog> Audit => Set<AuditLog>();
+    public DbSet<AgentSession> AgentSessions => Set<AgentSession>();
     public void Record(Guid? actor, string action, Guid? target, string result = "Success") =>
         Audit.Add(new AuditLog { UserId = actor, Action = action, ObjectId = target, Result = result });
     public const string Schema = "laptopdiagnostics";
@@ -24,6 +25,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema(Schema);
+        var sessions = model.Entity<AgentSession>().ToTable("agent_sessions");
+        sessions.HasKey(s => s.TokenHash);
+        sessions.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId);
+        sessions.HasIndex(s => s.ExpiresUtc);
         model.Entity<ApplicationUser>().ToTable("users");
         model.Entity<IdentityRole<Guid>>().ToTable("roles").HasData(
             AccountRules.Role(AccountRules.Admin, 1), AccountRules.Role(AccountRules.Employee, 2));
