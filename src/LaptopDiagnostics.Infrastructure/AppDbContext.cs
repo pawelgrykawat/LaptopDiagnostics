@@ -10,6 +10,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<AuditLog> Audit => Set<AuditLog>();
+    public DbSet<MarketImportBatch> MarketBatches => Set<MarketImportBatch>();
+    public DbSet<MarketObservation> MarketObservations => Set<MarketObservation>();
     public DbSet<AgentSession> AgentSessions => Set<AgentSession>();
     public void Record(Guid? actor, string action, Guid? target, string result = "Success") =>
         Audit.Add(new AuditLog { UserId = actor, Action = action, ObjectId = target, Result = result });
@@ -26,6 +28,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema(Schema);
+        var batch = model.Entity<MarketImportBatch>().ToTable("market_import_batches");
+        batch.Property(b => b.Channel).HasConversion<string>();
+        batch.HasOne<ApplicationUser>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Restrict);
+        batch.HasMany(b => b.Observations).WithOne().HasForeignKey(o => o.BatchId).OnDelete(DeleteBehavior.Restrict);
+        var observation = model.Entity<MarketObservation>().ToTable("market_observations");
+        observation.Property(o => o.Price).HasPrecision(12, 2);
+        observation.HasIndex(o => new { o.IsSynthetic, o.Fingerprint, o.Observed });
+        observation.Property(o => o.Features).HasColumnType("jsonb").HasConversion(
+            f => JsonSerializer.Serialize(f, (JsonSerializerOptions?)null),
+            s => JsonSerializer.Deserialize<MarketFeatures>(s, (JsonSerializerOptions?)null)!);
         var sessions = model.Entity<AgentSession>().ToTable("agent_sessions");
         sessions.HasKey(s => s.TokenHash);
         sessions.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId);

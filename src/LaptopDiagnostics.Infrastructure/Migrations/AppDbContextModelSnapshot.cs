@@ -272,6 +272,136 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                     b.ToTable("hardware_snapshots", "laptopdiagnostics");
                 });
 
+            modelBuilder.Entity("LaptopDiagnostics.Domain.MarketImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<string>("ParserVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("parser_version");
+
+                    b.Property<int>("Recognized")
+                        .HasColumnType("integer")
+                        .HasColumnName("recognized");
+
+                    b.Property<int>("Rejected")
+                        .HasColumnType("integer")
+                        .HasColumnName("rejected");
+
+                    b.Property<int>("Skipped")
+                        .HasColumnType("integer")
+                        .HasColumnName("skipped");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset?>("WithdrawnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("withdrawn_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("market_import_batches", "laptopdiagnostics");
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.MarketObservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<bool>("Excluded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("excluded");
+
+                    b.Property<string>("Features")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<bool>("IsSynthetic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_synthetic");
+
+                    b.Property<string>("Market")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("market");
+
+                    b.Property<DateOnly>("Observed")
+                        .HasColumnType("date")
+                        .HasColumnName("observed");
+
+                    b.Property<string>("OfferKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("offer_key");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("PriceKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("price_kind");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId");
+
+                    b.HasIndex("IsSynthetic", "Fingerprint", "Observed");
+
+                    b.ToTable("market_observations", "laptopdiagnostics");
+                });
+
             modelBuilder.Entity("LaptopDiagnostics.Domain.ReportImportConflict", b =>
                 {
                     b.Property<Guid>("Id")
@@ -738,6 +868,23 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LaptopDiagnostics.Domain.MarketImportBatch", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.MarketObservation", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Domain.MarketImportBatch", null)
+                        .WithMany("Observations")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LaptopDiagnostics.Domain.ReportImportConflict", b =>
                 {
                     b.HasOne("LaptopDiagnostics.Domain.DiagnosticReport", null)
@@ -827,6 +974,11 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
 
                     b.Navigation("Snapshot")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.MarketImportBatch", b =>
+                {
+                    b.Navigation("Observations");
                 });
 #pragma warning restore 612, 618
         }

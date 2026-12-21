@@ -1,0 +1,107 @@
+@page
+@model LaptopDiagnostics.Web.Pages.MarketModel
+@{ ViewData["Title"] = "Dane rynkowe"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2">Dane rynkowe</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Market" asp-route-demo="@(!Model.Demo)">@(Model.Demo ? "Wróć do danych rzeczywistych" : "Pokaż dane syntetyczne")</a>
+</div>
+@if (Model.Notice != null) { <p class="alert alert-info">@Model.Notice</p> }
+<div asp-validation-summary="All" class="text-danger"></div>
+@if (Model.Demo)
+{
+    <div class="alert alert-warning">Dane syntetyczne · tylko do pokazu. Wyłączone z rzeczywistych wycen.</div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-7">
+            <form method="post" asp-page-handler="Preview" class="sheet">
+                <h2>Wklej oferty</h2>
+                <div class="d-flex gap-2">
+                    <label>Źródło<select class="form-select" name="source">
+                        @foreach (var s in MarketParser.Sources) { <option>@s</option> }
+                    </select></label>
+                    <label class="flex-grow-1">Nazwa (opcjonalna)<input class="form-control" maxlength="60" name="name" /></label>
+                </div>
+                <label class="w-100 mt-2">Tytuły i ceny w osobnych wierszach
+                    <textarea required name="text" rows="4" class="form-control" placeholder="Wklej tekst wyników bez danych kontaktowych"></textarea>
+                </label>
+                <button class="btn btn-primary mt-2">Podgląd ofert</button>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <form method="post" asp-page-handler="Preview" enctype="multipart/form-data" class="sheet">
+                <h2>Import CSV</h2>
+                <p>Polskie ceny ofertowe detaliczne w PLN. UTF-8, maks. 1 MiB i 500 ofert. Data RRRR-MM-DD.</p>
+                <code>tytuł;cena;waluta;stan;źródło;data</code>
+                <input type="file" name="csv" required accept=".csv" aria-label="Plik CSV" class="form-control my-3" />
+                <button class="btn btn-outline-primary">Podgląd CSV</button>
+            </form>
+        </div>
+    </div>
+}
+@if (Model.Preview is { } preview)
+{
+    <form method="post" asp-page-handler="Import" class="sheet">
+        <h2>Podgląd · @preview.Rows.Count ofert · @preview.Errors.Count odrzuconych</h2>
+        <p>Sprawdź ceny, cechy i wykluczenia. Procent określa kompletność rozpoznania. Podgląd jest ważny 15 minut.</p>
+        @foreach (var error in preview.Errors) { <div class="text-danger">@error</div> }
+        <input type="hidden" name="ticket" value="@Model.Ticket" />
+        <div class="table-responsive">
+            <table class="table"><thead><tr><th>Dodaj</th><th>Oferta</th><th>Konfiguracja</th><th>Cena</th><th>Rozpoznanie</th></tr></thead>
+            <tbody>
+            @for (int i=0;i<preview.Rows.Count;i++)
+            {
+                var o = preview.Rows[i];
+                var f = o.Features;
+                <tr class="@(o.Excluded ? "table-warning" : "")">
+                    <td><input class="form-check-input" type="checkbox" name="selected" value="@i" checked="@(!o.Excluded)" aria-label="Oferta @(i+1)" /></td>
+                    <td>@o.Title<div class="small text-secondary">@o.Source · @o.Observed · @f.Condition</div></td>
+                    <td>@f.Brand @f.Family
+                        <div>@f.CpuBrand @f.CpuLine @f.Suffix
+                            @if (f.Generation.HasValue) { <span>· gen. @f.Generation · ok. @f.EstimatedYear</span> }
+                        </div>
+                        @if (f.RamGB.HasValue) { <div>RAM @f.RamGB GB</div> }
+                        @if (f.DiskGB.HasValue || f.Storage != null)
+                        { <div>Dysk @(f.DiskGB.HasValue ? $"{f.DiskGB} GB" : "") @f.Storage</div> }
+                        @if (f.Gpu != null) { <div>GPU dedykowana · @f.Gpu</div> }
+                        @if (f.Screen.HasValue) { <div>Ekran @f.Screen″</div> }
+                    </td>
+                    <td class="text-nowrap">@o.Price.ToString("F2") zł</td>
+                    <td><strong>@f.Confidence%</strong>
+                        <div class="fw-semibold text-danger">@string.Join(", ",f.Exclusions)</div>
+                        <small>@string.Join(" · ",f.Warnings)</small></td>
+                </tr>
+            }
+            </tbody></table>
+        </div>
+        @if (preview.Rows.Count > 0) { <button class="btn btn-primary">Importuj zaznaczone</button> }
+    </form>
+}
+<section class="sheet table-responsive">
+    <h2>Niezależne oferty · @Model.Summary.Sum(s => s.Independent)</h2>
+    <p>Wykluczone obserwacje · @Model.Summary.Sum(s => s.Excluded)</p>
+    @if (Model.Summary.Count > 0)
+    {
+        var last = Model.Summary.Max(s => s.Last);
+        <p>Okres obserwacji · @Model.Summary.Min(s => s.First) – @last</p>
+        @if (last < DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-90))
+        { <p class="alert alert-warning">Najnowsze dane są starsze niż 90 dni.</p> }
+        <table class="table"><thead><tr><th>Źródło</th><th>Niezależne</th><th>Wykluczone</th><th>Od</th><th>Do</th></tr></thead>
+        <tbody>@foreach (var s in Model.Summary)
+        { <tr><td>@s.Source</td><td>@s.Independent</td><td>@s.Excluded</td><td>@s.First</td><td>@s.Last</td></tr> }</tbody></table>
+    }
+</section>
+<section class="sheet table-responsive">
+    <h2>Partie importu</h2>
+    <table class="table"><thead><tr><th>Data UTC i autor</th><th>Źródło</th><th>Rozpoznane</th><th>Pominięte</th><th>Odrzucone</th><th>Status</th></tr></thead>
+    <tbody>@foreach (var b in Model.Batches)
+    {
+        <tr><td>@b.CreatedUtc.ToString("dd.MM.yyyy HH:mm") · @(b.UserId is Guid id ? Model.Authors.GetValueOrDefault(id) : "Generator")</td>
+            <td>@b.Source · @(b.Channel switch { MarketChannel.Paste => "Wklejenie", MarketChannel.Csv => "CSV", _ => "Syntetyczne" })</td>
+            <td>@b.Recognized</td><td>@b.Skipped</td><td>@b.Rejected</td>
+            <td>@if (b.WithdrawnUtc != null) { <span>Wycofana</span> }
+                else { <details><summary>Wycofaj</summary><form method="post" asp-page-handler="Withdraw" asp-route-demo="@Model.Demo">
+                    <button class="btn btn-outline-danger" name="id" value="@b.Id">Wycofaj całą partię</button></form></details> }</td></tr>
+    }</tbody></table>
+</section>

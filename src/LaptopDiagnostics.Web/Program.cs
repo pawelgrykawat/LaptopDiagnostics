@@ -15,7 +15,8 @@ if (args.FirstOrDefault() == "create-certificate")
 }
 bool bootstrap = args.FirstOrDefault() == "create-admin";
 bool reassess = args.FirstOrDefault() == "reassess";
-var builder = WebApplication.CreateBuilder(bootstrap || reassess ? [] : args);
+bool demo = args is ["market-demo"];
+var builder = WebApplication.CreateBuilder(bootstrap || reassess || demo ? [] : args);
 var testing = builder.Environment.IsEnvironment("Testing");
 
 // Keep connection strings independent of appsettings, launch profiles and command line overrides.
@@ -27,7 +28,9 @@ var connection = secrets.GetConnectionString(testing ? "TestConnection" : "Defau
 
 builder.Services.AddInfrastructure(testing ? DatabaseTarget.IntegrationTest : DatabaseTarget.Development, connection);
 builder.Services.AddRazorPages();
-var certificate = bootstrap || reassess ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<MarketService>();
+var certificate = bootstrap || reassess || demo ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
 builder.Services.AddSingleton(certificate);
 builder.Services.AddAgentApi();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -92,6 +95,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("postgresql");
 
 var app = builder.Build();
+if (demo)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var preview = MarketParser.Demo();
+    var batch = await scope.ServiceProvider.GetRequiredService<MarketService>()
+        .ImportAsync(preview, Enumerable.Range(0,preview.Rows.Count).ToArray(), null, default);
+    Console.WriteLine($"Dodano obserwacje syntetyczne: {batch.Observations.Count}");
+    return;
+}
 if (reassess)
 {
     await using var scope = app.Services.CreateAsyncScope();
