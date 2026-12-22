@@ -31,15 +31,21 @@ public static class AssessmentMapping
             cells.Add(new(null, null));
 
         var health = report.Diagnostics.DiskHealth;
-        var disks = health.Select(d => Disk(d.Disk, d)).ToList();
-        // Retain Windows status when a report contains only the inventory for a drive.
-        foreach (var disk in report.Inventory.Disks.Disks.Items)
-            if (!health.Any(d => d.Disk.Role == disk.Role && d.Disk.DeviceId.Value == disk.DeviceId.Value))
-                disks.Add(Disk(disk, null));
+        var disks = Drives(report).Select((disk, i) => Disk(disk, i < health.Count ? health[i] : null)).ToList();
 
         var input = new AssessmentInput(report.ReportId, disks, cells, cpu, mismatches, onEfficiency);
         var comparisons = cpu.Select(c => reference.Compare(device, cpuName, c)).ToArray();
         return AssessmentRuleSet.Evaluate(input, comparisons, at);
+    }
+
+    // Keep repair costs aligned with the numbered drives in the assessment.
+    public static IEnumerable<C.PhysicalDisk> Drives(C.DiagnosticReport report)
+    {
+        var health = report.Diagnostics.DiskHealth;
+        foreach (var h in health) yield return h.Disk;
+        foreach (var disk in report.Inventory.Disks.Disks.Items)
+            if (!health.Any(d => d.Disk.Role == disk.Role && d.Disk.DeviceId.Value == disk.DeviceId.Value))
+                yield return disk;
     }
 
     private static int ChecksumFailures(C.BenchmarkResult result)
@@ -63,12 +69,14 @@ public static class AssessmentMapping
         return new(Read(battery.Relative), health, reliable);
     }
 
+    public static bool Internal(C.PhysicalDisk disk) => disk.Role == C.DiskRole.Internal && Read(disk.BusType) != 7;
+
     private static DiskEvidence Disk(C.PhysicalDisk disk, C.DiskHealth? data)
     {
         SmartData? smart = data?.Smart is { Status: C.ReadingStatus.Ok, Quality: C.ReadingQuality.Normal, Value: { } log }
             ? new((byte)log.Warning, log.Used, log.MediaErrors) : null;
         ulong? wear = data?.Storage is { Status: C.ReadingStatus.Ok, Quality: C.ReadingQuality.Normal, Value: { } fields }
             && fields.TryGetValue("Wear", out var counter) ? Read(counter) : null;
-        return new(disk.Role == C.DiskRole.Internal && Read(disk.BusType) != 7, Read(disk.HealthStatus), smart, wear);
+        return new(Internal(disk), Read(disk.HealthStatus), smart, wear);
     }
 }

@@ -10,7 +10,7 @@ public sealed record MarketPreview(string Source, MarketChannel Channel, List<Ma
 
 public static partial class MarketParser
 {
-    public const string Version = "1.0";
+    public const string Version = "1.1";
     public static bool Duplicate(MarketObservation offer, string fingerprint, DateOnly date) =>
         offer.Fingerprint == fingerprint && Math.Abs(offer.Observed.DayNumber - date.DayNumber) <= 30;
     public const int Limit = 1024 * 1024;
@@ -54,9 +54,10 @@ public static partial class MarketParser
         int? generation = null, year = null;
         var ultra = Find(title, @"\bUltra\s*([3579])(?:[ -]+([12])\d{2}([a-z]{1,2})?)?");
         var core = Find(title, @"\bi([3579])(?:[\s-]*(1[0-4]\d{3}|\d{4})(?!\d)([a-z]{1,2})?(?:(?<=G)\d)?|[\s-]*(\d{1,2})[\s-]*(?:gen|th))?(?!\d)");
-        var amd = Find(title, @"\bRyzen[ -]*([3579])(?:[ -]+(?:PRO[ -]+)?([1-9])\d{3}([a-z]{1,2})?)?");
+        var amd = Find(title, @"\b(?:Ryzen[ -]*|R)([3579])(?:[ -]+(?:PRO[ -]+)?([1-9])\d{3}([a-z]{1,2})?)?");
+        var modern = Find(title, @"\bCore(?:\(TM\))?\s+([3579])\s+([12])\d{2}([a-z]{1,2})\b");
         var mac = Find(title, @"\bM([1-4])\b");
-        var basic = Token(title, "Celeron|Pentium");
+        var basic = Token(title, "Celeron|Pentium|Athlon");
         if (ultra.Success || core.Success || amd.Success)
         {
             var m = ultra.Success ? ultra : core.Success ? core : amd;
@@ -76,7 +77,15 @@ public static partial class MarketParser
                 year = m == amd ? Ryzen[generation.Value] : m == ultra ? 2022 + generation : Intel[generation.Value];
             else generation = null;
         }
-        else if (basic != null) { cpu = "Intel"; line = basic; }
+        else if (modern.Success)
+        {
+            cpu = "Intel";
+            line = "Core " + modern.Groups[1].Value;
+            generation = Num(modern.Groups[2].Value);
+            suffix = modern.Groups[3].Value.ToUpperInvariant();
+            year = 2023 + generation;
+        }
+        else if (basic != null) { cpu = basic == "Athlon" ? "AMD" : "Intel"; line = basic; }
         else if (mac.Success) { cpu = "Apple"; line = mac.Value.ToUpperInvariant(); generation = Num(mac.Groups[1].Value); year = Apple[generation!.Value]; }
 
         var pair = Find(title, @"\b(4|6|8|12|16|20|24|32|40|48|64|96|128)\s*(?:GB)?\s*/\s*(\d{1,4})\s*(TB|GB)?");
@@ -92,7 +101,7 @@ public static partial class MarketParser
         }
         if (pair.Success) disk = Num(pair.Groups[2].Value) * (pair.Groups[3].Value.Equals("TB", StringComparison.OrdinalIgnoreCase) ? 1000 : 1);
         var type = Token(title, "NVMe|SSD|HDD|eMMC");
-        var gpu = Find(title, @"\b(?:(?:RTX|GTX|(?:Radeon\s*)?RX|MX)\s*\d{2,4}(?:\s*Ti|M)?|Quadro(?:\s*[A-Z]?\d{3,4}M?)?)\b");
+        var gpu = Find(title, @"\b(?:(?:RTX\s*A?|GTX|(?:Radeon\s*)?RX|MX|GeForce\s+(?:GT\s*)?)\s*\d{2,4}(?:\s*Ti|M)?|Quadro(?:\s*[A-Z]?\d{3,4}M?)?)\b");
         string? graphics = gpu.Success ? gpu.Value.ToUpperInvariant() : null;
         var screen = Find(title, "\\b(1[0-9](?:[.,]\\d)?)\\s*(?:\"|”|cali|inch)");
         decimal? size = screen.Success ? decimal.Parse(screen.Groups[1].Value.Replace(',', '.'), CultureInfo.InvariantCulture) : null;
@@ -124,4 +133,14 @@ public static partial class MarketParser
             size, condition, 100 - missing.Length * 10, missing, exclusions.ToArray(), warnings.ToArray());
     }
 
+    public static int? YearFor(MarketFeatures f)
+    {
+        if (f.EstimatedYear.HasValue) return f.EstimatedYear;
+        if (f.Generation is not > 0) return null;
+        int n = f.Generation.Value;
+        if (f.CpuLine?.StartsWith("Ultra") == true) return n <= 2 ? 2022 + n : null;
+        if (f.CpuLine?.StartsWith("Core ") == true) return n <= 2 ? 2023 + n : null;
+        var years = f.CpuBrand switch { "AMD" => Ryzen, "Apple" => Apple, _ => Intel };
+        return n < years.Length ? years[n] : null;
+    }
 }

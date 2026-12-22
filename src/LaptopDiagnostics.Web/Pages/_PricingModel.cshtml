@@ -1,0 +1,64 @@
+@model LaptopDiagnostics.Web.Pages.MarketModel
+<section class="sheet">
+    <h2>Model wyceny · @(Model.Demo ? "pokaz syntetyczny" : "dane rzeczywiste")</h2>
+    <p>Do uczenia z ostatnich @Model.Days dni kwalifikuje się <strong>@Model.Available</strong> obserwacji.</p>
+    @if (Model.Available < Hedonic.Minimum)
+    {
+        <div class="alert alert-warning">Za mało danych do wyceny. Wymagane minimum to @Hedonic.Minimum.</div>
+    }
+    @if (Model.Changed)
+    {
+        <div class="alert alert-warning">Od uczenia zmieniły się dane. Przelicz model przed kolejnymi wycenami.</div>
+    }
+    @if (User.IsInRole(AccountRules.Admin))
+    {
+        <form method="post" asp-page-handler="Train" asp-route-demo="@Model.Demo" class="d-flex gap-2 align-items-end mb-3">
+            <label>Okno danych (dni)<input class="form-control" name="days" type="number" value="@Model.Days" min="1" max="3650" required /></label>
+            <button class="btn btn-primary">Przelicz model</button>
+        </form>
+    }
+    @if (Model.ModelVersion is { } m)
+    {
+        var s=m.Snapshot;
+        var metrics=s.Metrics;
+        <p>Model @m.Version nr @m.Id · @m.TrainedUtc.ToString("dd.MM.yyyy HH:mm") UTC · parser @s.ParserVersion · λ @s.Fit.Lambda</p>
+        <p>@m.Count z @s.Sample.Length obserwacji · okres @m.First – @m.Last · korekty w próbie @s.Sample.Count(p=>p.Correction)</p>
+        <h3>Walidacja pięciokrotna</h3>
+        <p>MAE @metrics.Mae.ToString("N2") zł · MAPE @metrics.Mape.ToString("F2")% · mediana błędu względnego @metrics.MedianError.ToString("F2")%</p>
+        <p>R² log @(metrics.LogR2?.ToString("F3") ?? "brak zmienności") · R² PLN @(metrics.PriceR2?.ToString("F3") ?? "brak zmienności")</p>
+        <details>
+            <summary>Współczynniki i wpływ cech</summary>
+            <p>Zmiana ceny przy wzroście o jednostkę i pozostałych cechach bez zmian. Jeden poziom CPU odpowiada np. przejściu z i5 na i7. Wartość bazowa przy średnich cechach wynosi @Math.Exp(s.Fit.Intercept).ToString("N2") zł. Zależności między cechami mogą utrudniać interpretację.</p>
+            <table class="table"><thead><tr><th>Cecha</th><th>Współczynnik standaryzowany</th><th>Zmiana ceny</th></tr></thead><tbody>
+            @for(int i=0;i<s.Names.Length;i++)
+            {
+                var change=(Math.Exp(s.Fit.Beta[i]/s.Fit.Scales[i])-1)*100;
+                <tr><td>@s.Names[i]</td><td>@s.Fit.Beta[i].ToString("F4")</td><td>@(s.Fit.Min[i]==s.Fit.Max[i]?"brak zmienności":change.ToString("+0.00;-0.00;0.00")+"%")</td></tr>
+            }
+            </tbody></table>
+        </details>
+        <details class="mt-2">
+            <summary>Odstające obserwacje · @s.Outliers.Length</summary>
+            @foreach(var p in s.Sample.Where(p=>s.Outliers.Contains(p.Key)))
+            {
+                <p>@p.Title · @p.Price zł · @p.Source · @p.Date</p>
+            }
+        </details>
+    }
+    else { <p>Nie zapisano jeszcze modelu.</p> }
+    @if(!Model.Demo && User.IsInRole(AccountRules.Admin))
+    {
+        var r=Model.Rules;
+        <details class="mt-3">
+            <summary>Parametry korekt @r.Version · wersja @r.Id</summary>
+            <p>Hipotezy do walidacji. Zapis dotyczy przyszłych wycen.</p>
+            <form method="post" asp-page-handler="Rules" class="row g-2">
+                <label class="col-md-3">Bateria (zł)<input class="form-control" name="battery" value="@r.Battery" required /></label>
+                <label class="col-md-3">Dysk ≤ 512 GB (zł)<input class="form-control" name="small" value="@r.SmallDrive" required /></label>
+                <label class="col-md-3">Dysk > 512 GB (zł)<input class="form-control" name="large" value="@r.LargeDrive" required /></label>
+                <label class="col-md-3">Na części (0–1)<input class="form-control" name="parts" value="@r.PartsFactor" required /></label>
+                <div><button class="btn btn-outline-primary">Zapisz nową wersję</button></div>
+            </form>
+        </details>
+    }
+</section>

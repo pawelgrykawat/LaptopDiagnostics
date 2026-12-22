@@ -78,6 +78,7 @@ else
         @if (preview.Rows.Count > 0) { <button class="btn btn-primary">Importuj zaznaczone</button> }
     </form>
 }
+<partial name="_PricingModel" model="Model" />
 <section class="sheet table-responsive">
     <h2>Niezależne oferty · @Model.Summary.Sum(s => s.Independent)</h2>
     <p>Wykluczone obserwacje · @Model.Summary.Sum(s => s.Excluded)</p>

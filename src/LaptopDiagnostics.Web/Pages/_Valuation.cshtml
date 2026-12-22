@@ -1,0 +1,67 @@
+@model LaptopDiagnostics.Web.Pages.ReportModel
+<section class="sheet">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Wycena</h2>
+        <form method="post" asp-page-handler="Quote" asp-route-id="@Model.Data.ReportId">
+            <button class="btn btn-primary">Wyceń</button>
+        </form>
+    </div>
+    @if (Model.PricingMessage != null) { <p class="alert alert-info">@Model.PricingMessage</p> }
+    @if (Model.Quotes.Count == 0) { <p>Brak zapisanej propozycji. Wycena wymaga rzeczywistego modelu z danych rynkowych.</p> }
+    @foreach (var q in Model.Quotes)
+    {
+        var current = q == Model.Quotes[0];
+        var v = q.Result;
+        <details open="@current" class="border-top py-3">
+            <summary><strong>@v.Price.ToString("N2") zł</strong> · @v.Variant · @q.CreatedUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC · @Model.Author(q.AuthorId)</summary>
+            <p class="mt-2">Przedział 80% · @v.Lower.ToString("N2") – @v.Upper.ToString("N2") zł · Pewność @v.Confidence</p>
+            <p class="small text-secondary">Model nr @q.ModelId · parametry nr @q.RulesId · ocena nr @q.AssessmentId · stan wizualny nie oceniony</p>
+            @if(v.Warnings.Length>0)
+            {
+                <ul class="alert alert-warning ps-4">@foreach(var w in v.Warnings){<li>@w</li>}</ul>
+            }
+            <h3>Cena modelu @v.ModelPrice.ToString("N2") zł</h3>
+            <p>@v.Features.Brand @v.Features.Family · @v.Features.CpuLine @v.Features.Suffix · rocznik CPU ok. @v.Features.EstimatedYear · RAM @v.Features.RamGB GB · dysk @(v.Features.DiskGB?.ToString() ?? "—") GB @v.Features.Storage · @(v.Features.Gpu ?? "nie rozpoznano dedykowanej grafiki")</p>
+            <details>
+                <summary>Składniki względem bazy @v.BasePrice.ToString("N2") zł</summary>
+                <table class="table table-sm">
+                @foreach(var contribution in v.Contributions)
+                {
+                    <tr><td>@contribution.Feature</td><td class="text-end">@contribution.Amount.ToString("+0.00;-0.00;0.00") zł</td></tr>
+                }
+                </table>
+            </details>
+            <p class="mt-2">Mnożnik wizualny @v.Kv · techniczny @v.Kt · koszty napraw @v.Adjustments.Sum(a=>a.Amount).ToString("N2") zł</p>
+            @foreach(var cost in v.Adjustments){<p>@cost.Reason · −@cost.Amount zł · @cost.Source</p>}
+            <h3>Podobne oferty · @v.Comparables.Length</h3>
+            @if(v.ComparableMedian.HasValue){<p>Mediana pomocnicza @v.ComparableMedian zł</p>}
+            @foreach(var o in v.Comparables)
+            {
+                var f=o.Features;
+                <div class="border-top py-2">
+                    <strong>@o.Price zł</strong> · @o.Source · @o.Date · @o.Title
+                    <div class="small text-secondary">@f.Brand @f.Family · @f.CpuLine @f.Suffix · rok @f.EstimatedYear · RAM @f.RamGB GB · dysk @(f.DiskGB?.ToString() ?? "—") GB @f.Storage · @f.Gpu · @f.Condition · odległość @o.Distance.ToString("F2") @(o.OutsideIqr?"· poza granicami IQR":"")</div>
+                </div>
+            }
+            @if(current)
+            {
+                <form method="post" asp-page-handler="Price" asp-route-id="@q.ReportId" class="my-3">
+                    <input type="hidden" name="proposal" value="@q.Id" />
+                    <button class="btn btn-success" name="action" value="approve">Zatwierdź @v.Price zł</button>
+                </form>
+                <form method="post" asp-page-handler="Price" asp-route-id="@q.ReportId" class="d-flex gap-2 flex-wrap align-items-end">
+                    <input type="hidden" name="proposal" value="@q.Id" />
+                    <label>Nowa cena (zł)<input class="form-control" name="price" inputmode="decimal" required /></label>
+                    <label class="flex-grow-1">Uzasadnienie korekty<input class="form-control" name="reason" required maxlength="500" /></label>
+                    <button class="btn btn-outline-primary" name="action" value="correct">Koryguj</button>
+                </form>
+            }
+            <h3>Historia decyzji</h3>
+            @foreach(var d in Model.Decisions.Where(d=>d.ValuationId==q.Id))
+            {
+                <div>@d.CreatedUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC · @Model.Author(d.AuthorId) · <strong>@d.Price zł</strong> · @(d.Reason??"Zatwierdzenie propozycji")</div>
+            }
+        </details>
+    }
+    <p class="small text-secondary">Ceny ofertowe i robocze założenia kosztów wymagają weryfikacji przez rzeczoznawcę.</p>
+</section>

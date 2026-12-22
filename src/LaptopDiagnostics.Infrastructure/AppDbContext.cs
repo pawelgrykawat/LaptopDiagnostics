@@ -10,6 +10,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<AuditLog> Audit => Set<AuditLog>();
+    public DbSet<ValuationModel> Models => Set<ValuationModel>();
+    public DbSet<ValuationRuleSet> PricingRules => Set<ValuationRuleSet>();
+    public DbSet<Valuation> Valuations => Set<Valuation>();
+    public DbSet<ValuationDecision> Decisions => Set<ValuationDecision>();
     public DbSet<MarketImportBatch> MarketBatches => Set<MarketImportBatch>();
     public DbSet<MarketObservation> MarketObservations => Set<MarketObservation>();
     public DbSet<AgentSession> AgentSessions => Set<AgentSession>();
@@ -28,6 +32,29 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema(Schema);
+        var pricing = model.Entity<ValuationModel>().ToTable("valuation_models");
+        pricing.HasIndex(m => new { m.Synthetic, m.Id });
+        pricing.Property(m => m.Snapshot).HasColumnType("jsonb").HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            s => JsonSerializer.Deserialize<ModelSnapshot>(s, (JsonSerializerOptions?)null)!);
+        var rules = model.Entity<ValuationRuleSet>().ToTable("valuation_rules");
+        rules.Property(r => r.Id).HasIdentityOptions(startValue: 2);
+        rules.HasData(new ValuationRuleSet(200, 150, 250, 0.25m, new DateTimeOffset(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), null) { Id = 1 });
+        var prices = model.Entity<Valuation>().ToTable("valuations");
+        prices.HasOne<DiagnosticReport>().WithMany().HasForeignKey(v => v.ReportId).OnDelete(DeleteBehavior.Restrict);
+        prices.HasOne<TechnicalAssessment>().WithMany().HasForeignKey(v => v.AssessmentId).OnDelete(DeleteBehavior.Restrict);
+        prices.HasOne<ValuationModel>().WithMany().HasForeignKey(v => v.ModelId).OnDelete(DeleteBehavior.Restrict);
+        prices.HasOne<ValuationRuleSet>().WithMany().HasForeignKey(v => v.RulesId).OnDelete(DeleteBehavior.Restrict);
+        prices.Property(v => v.Result).HasColumnType("jsonb").HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            s => JsonSerializer.Deserialize<Estimate>(s, (JsonSerializerOptions?)null)!);
+        var decisions = model.Entity<ValuationDecision>().ToTable("valuation_decisions");
+        decisions.HasOne<Valuation>().WithMany().HasForeignKey(d => d.ValuationId).OnDelete(DeleteBehavior.Restrict);
+        decisions.HasOne<ApplicationUser>().WithMany().HasForeignKey(d => d.AuthorId).OnDelete(DeleteBehavior.Restrict);
+        decisions.Property(d => d.Price).HasPrecision(14, 2);
+        pricing.HasOne<ApplicationUser>().WithMany().HasForeignKey(v => v.AuthorId).OnDelete(DeleteBehavior.Restrict);
+        prices.HasOne<ApplicationUser>().WithMany().HasForeignKey(v => v.AuthorId).OnDelete(DeleteBehavior.Restrict);
+        rules.HasOne<ApplicationUser>().WithMany().HasForeignKey(v => v.AuthorId).OnDelete(DeleteBehavior.Restrict);
         var batch = model.Entity<MarketImportBatch>().ToTable("market_import_batches");
         batch.Property(b => b.Channel).HasConversion<string>();
         batch.HasOne<ApplicationUser>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Restrict);

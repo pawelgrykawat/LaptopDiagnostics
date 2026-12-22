@@ -16,7 +16,9 @@ if (args.FirstOrDefault() == "create-certificate")
 bool bootstrap = args.FirstOrDefault() == "create-admin";
 bool reassess = args.FirstOrDefault() == "reassess";
 bool demo = args is ["market-demo"];
-var builder = WebApplication.CreateBuilder(bootstrap || reassess || demo ? [] : args);
+bool pricing = args.FirstOrDefault() is "train-model" or "value-reports";
+bool command = bootstrap || reassess || demo || pricing;
+var builder = WebApplication.CreateBuilder(command ? [] : args);
 var testing = builder.Environment.IsEnvironment("Testing");
 
 // Keep connection strings independent of appsettings, launch profiles and command line overrides.
@@ -30,7 +32,7 @@ builder.Services.AddInfrastructure(testing ? DatabaseTarget.IntegrationTest : Da
 builder.Services.AddRazorPages();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<MarketService>();
-var certificate = bootstrap || reassess || demo ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
+var certificate = command ? new AgentCertificate() : AgentCertificate.Configure(builder, secrets);
 builder.Services.AddSingleton(certificate);
 builder.Services.AddAgentApi();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -95,12 +97,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("postgresql");
 
 var app = builder.Build();
+if (pricing)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    Environment.ExitCode = await PricingCommand.RunAsync(scope.ServiceProvider, args);
+    return;
+}
 if (demo)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var preview = MarketParser.Demo();
     var batch = await scope.ServiceProvider.GetRequiredService<MarketService>()
-        .ImportAsync(preview, Enumerable.Range(0,preview.Rows.Count).ToArray(), null, default);
+        .ImportAsync(preview, Enumerable.Range(0, preview.Rows.Count).ToArray(), null, default);
     Console.WriteLine($"Dodano obserwacje syntetyczne: {batch.Observations.Count}");
     return;
 }

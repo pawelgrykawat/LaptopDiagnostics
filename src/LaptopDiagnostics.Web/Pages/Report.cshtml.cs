@@ -8,15 +8,48 @@ using Microsoft.EntityFrameworkCore;
 namespace LaptopDiagnostics.Web.Pages;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ReportModel(AppDbContext db, DeviceRegistry registry) : PageModel
+public sealed class ReportModel(AppDbContext db, DeviceRegistry registry, ValuationService pricing) : PageModel
 {
     public Contracts.DiagnosticReport Data { get; private set; } = null!;
     public Guid? DeviceId { get; private set; }
     public List<TechnicalAssessment> Assessments { get; private set; } = [];
 
-    private async Task LoadAssessmentsAsync(Guid id, CancellationToken ct) =>
+    public List<Valuation> Quotes { get; private set; } = [];
+    public List<ValuationDecision> Decisions { get; private set; } = [];
+    public Dictionary<Guid, string> Authors { get; private set; } = [];
+    [TempData] public string? PricingMessage { get; set; }
+    public string Author(Guid? actor) => actor.HasValue ? Authors.GetValueOrDefault(actor.Value, "Pracownik") : "System";
+
+    private async Task LoadAssessmentsAsync(Guid id, CancellationToken ct)
+    {
         Assessments = await db.Assessments.AsNoTracking().Where(a => a.ReportId == id)
             .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id).ToListAsync(ct);
+        Quotes = await db.Valuations.AsNoTracking().Where(v => v.ReportId == id).OrderByDescending(v => v.Id).ToListAsync(ct);
+        if (Quotes.Count == 0) return;
+        var ids = Quotes.Select(v => v.Id).ToArray();
+        Decisions = await db.Decisions.AsNoTracking().Where(d => ids.Contains(d.ValuationId)).OrderByDescending(d => d.Id).ToListAsync(ct);
+        var users = Quotes.Select(v => v.AuthorId).Concat(Decisions.Select(d => (Guid?)d.AuthorId)).ToArray();
+        Authors = await db.Users.Where(u => users.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+    }
+
+    public async Task<IActionResult> OnPostQuoteAsync(Guid id, CancellationToken ct)
+    {
+        try { await pricing.Quote(id, Actor, ct); }
+        catch (PricingException ex) { PricingMessage = ex.Message; }
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostPriceAsync(Guid id, long proposal, string action, string? price, string? reason, CancellationToken ct)
+    {
+        if (action is not ("approve" or "correct")) return BadRequest();
+        try
+        {
+            await pricing.Decide(id, proposal, Actor, action == "approve" ? null : MarketModel.Amount(price), reason, ct);
+            PricingMessage = "Zapisano decyzję o cenie.";
+        }
+        catch (PricingException ex) { PricingMessage = ex.Message; }
+        return RedirectToPage(new { id });
+    }
 
     public List<DeviceRow> Results { get; private set; } = [];
     public Device? Candidate { get; private set; }

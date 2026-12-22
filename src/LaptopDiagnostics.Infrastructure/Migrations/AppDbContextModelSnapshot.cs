@@ -478,6 +478,208 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                     b.ToTable("technical_assessments", "laptopdiagnostics");
                 });
 
+            modelBuilder.Entity("LaptopDiagnostics.Domain.Valuation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AssessmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<long>("ModelId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("model_id");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<long>("RulesId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rules_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ModelId");
+
+                    b.HasIndex("ReportId");
+
+                    b.HasIndex("RulesId");
+
+                    b.ToTable("valuations", "laptopdiagnostics");
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationDecision", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<long>("ValuationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("valuation_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ValuationId");
+
+                    b.ToTable("valuation_decisions", "laptopdiagnostics");
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<DateOnly>("First")
+                        .HasColumnType("date")
+                        .HasColumnName("first");
+
+                    b.Property<DateOnly>("Last")
+                        .HasColumnType("date")
+                        .HasColumnName("last");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
+
+                    b.Property<bool>("Synthetic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("synthetic");
+
+                    b.Property<DateTimeOffset>("TrainedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("trained_utc");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("Synthetic", "Id");
+
+                    b.ToTable("valuation_models", "laptopdiagnostics");
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationRuleSet", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<long>("Id"), 2L, null, null, null, null, null);
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<decimal>("Battery")
+                        .HasColumnType("numeric")
+                        .HasColumnName("battery");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<decimal>("LargeDrive")
+                        .HasColumnType("numeric")
+                        .HasColumnName("large_drive");
+
+                    b.Property<decimal>("PartsFactor")
+                        .HasColumnType("numeric")
+                        .HasColumnName("parts_factor");
+
+                    b.Property<decimal>("SmallDrive")
+                        .HasColumnType("numeric")
+                        .HasColumnName("small_drive");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("valuation_rules", "laptopdiagnostics");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Battery = 200m,
+                            CreatedUtc = new DateTimeOffset(new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            LargeDrive = 250m,
+                            PartsFactor = 0.25m,
+                            SmallDrive = 150m,
+                            Version = "1.0"
+                        });
+                });
+
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>
                 {
                     b.Property<byte[]>("TokenHash")
@@ -901,6 +1103,69 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                         .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.Valuation", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Domain.TechnicalAssessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LaptopDiagnostics.Domain.ValuationModel", null)
+                        .WithMany()
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LaptopDiagnostics.Domain.DiagnosticReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LaptopDiagnostics.Domain.ValuationRuleSet", null)
+                        .WithMany()
+                        .HasForeignKey("RulesId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationDecision", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LaptopDiagnostics.Domain.Valuation", null)
+                        .WithMany()
+                        .HasForeignKey("ValuationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationModel", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.ValuationRuleSet", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>

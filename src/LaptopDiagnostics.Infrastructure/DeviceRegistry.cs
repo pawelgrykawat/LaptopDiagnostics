@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace LaptopDiagnostics.Infrastructure;
 
 public sealed record DeviceRow(Guid Id, IdentificationStatus Status, string? Manufacturer, string? Model,
-    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport, TechnicalGrade? Grade);
+    string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport, TechnicalGrade? Grade,
+    decimal? ApprovedPrice);
 
 public sealed class DeviceRegistry(AppDbContext db)
 {
@@ -29,12 +30,21 @@ public sealed class DeviceRegistry(AppDbContext db)
                    from last in db.Reports.Where(r => r.DeviceId == device.Id)
                        .OrderByDescending(r => r.CreatedAtUtc).ThenByDescending(r => r.ReportId)
                        .Take(1).DefaultIfEmpty()
-                   select new { device.Id, Pending = device.Status == IdentificationStatus.PendingReview, last.Snapshot.Manufacturer, last.Snapshot.Model,
-                       last.Snapshot.Family, Last = (DateTimeOffset?)last.CreatedAtUtc,
-                       Count = db.Reports.Count(r => r.DeviceId == device.Id), HasIdentifiers = device.Identifiers.Any(),
+                   select new
+                   {
+                       device.Id,
+                       Pending = device.Status == IdentificationStatus.PendingReview,
+                       last.Snapshot.Manufacturer,
+                       last.Snapshot.Model,
+                       last.Snapshot.Family,
+                       Last = (DateTimeOffset?)last.CreatedAtUtc,
+                       Count = db.Reports.Count(r => r.DeviceId == device.Id),
+                       HasIdentifiers = device.Identifiers.Any(),
                        Grade = db.Assessments.Where(a => a.ReportId == last.ReportId)
                            .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
-                           .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(), IsReport = false };
+                           .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(),
+                       IsReport = false
+                   };
         if (includeUnassigned && status != IdentificationStatus.Confirmed)
         {
             var pending = db.Reports.Where(r => r.Status == AssignmentStatus.PendingIdentification && r.DeviceId == null);
@@ -45,11 +55,18 @@ public sealed class DeviceRegistry(AppDbContext db)
             }
             rows = rows.Concat(pending.Select(r => new
             {
-                Id = r.ReportId, Pending = true, r.Snapshot.Manufacturer,
-                r.Snapshot.Model, r.Snapshot.Family, Last = (DateTimeOffset?)r.CreatedAtUtc,
-                Count = 1, HasIdentifiers = false, Grade = db.Assessments.Where(a => a.ReportId == r.ReportId)
+                Id = r.ReportId,
+                Pending = true,
+                r.Snapshot.Manufacturer,
+                r.Snapshot.Model,
+                r.Snapshot.Family,
+                Last = (DateTimeOffset?)r.CreatedAtUtc,
+                Count = 1,
+                HasIdentifiers = false,
+                Grade = db.Assessments.Where(a => a.ReportId == r.ReportId)
                     .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
-                    .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(), IsReport = true
+                    .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(),
+                IsReport = true
             }));
         }
         if (from is DateOnly start)
@@ -67,7 +84,13 @@ public sealed class DeviceRegistry(AppDbContext db)
         return await ordered.ThenBy(r => r.Id).Skip((Math.Clamp(page, 1, 10000000) - 1) * PageSize)
             .Take(PageSize + 1).Select(r => new DeviceRow(r.Id,
                 r.Pending ? IdentificationStatus.PendingReview : IdentificationStatus.Confirmed, r.Manufacturer, r.Model,
-                r.Family, r.Count, r.Last, r.HasIdentifiers, r.IsReport, r.Grade)).ToListAsync(ct);
+                r.Family, r.Count, r.Last, r.HasIdentifiers, r.IsReport, r.Grade,
+                (from decision in db.Decisions
+                 join price in db.Valuations on decision.ValuationId equals price.Id
+                 join report in db.Reports on price.ReportId equals report.ReportId
+                 where report.DeviceId == r.Id
+                 orderby decision.Id descending
+                 select (decimal?)decision.Price).FirstOrDefault())).ToListAsync(ct);
     }
 
     public async Task<byte[]?> DownloadAsync(Guid id, Guid actor, CancellationToken ct)
@@ -112,8 +135,13 @@ public sealed class DeviceRegistry(AppDbContext db)
                 !await db.Identifiers.AnyAsync(i => i.Kind == key.Kind && i.Value == key.Value &&
                     i.Manufacturer == key.Manufacturer, ct))
             {
-                var identifier = new DeviceIdentifier { DeviceId = device.Id, Kind = key.Kind,
-                    Manufacturer = key.Manufacturer, Value = key.Value };
+                var identifier = new DeviceIdentifier
+                {
+                    DeviceId = device.Id,
+                    Kind = key.Kind,
+                    Manufacturer = key.Manufacturer,
+                    Value = key.Value
+                };
                 identifier.Observe(report.CreatedAtUtc);
                 device.Identifiers.Add(identifier);
             }

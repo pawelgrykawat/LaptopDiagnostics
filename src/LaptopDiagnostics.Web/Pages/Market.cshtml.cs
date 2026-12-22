@@ -12,7 +12,7 @@ namespace LaptopDiagnostics.Web.Pages;
 [RequestSizeLimit(4 * MarketParser.Limit)]
 [RequestFormLimits(ValueLengthLimit = 4 * MarketParser.Limit)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class MarketModel(AppDbContext db, MarketService market, IMemoryCache cache) : PageModel
+public sealed class MarketModel(AppDbContext db, MarketService market, IMemoryCache cache, ValuationService pricing) : PageModel
 {
     private Guid Actor => ((ApplicationUser)HttpContext.Items[typeof(ApplicationUser)]!).Id;
     private string Key => $"market-{Actor}";
@@ -23,14 +23,55 @@ public sealed class MarketModel(AppDbContext db, MarketService market, IMemoryCa
     public Dictionary<Guid, string> Authors { get; private set; } = [];
     [BindProperty(SupportsGet = true)] public bool Demo { get; set; }
     [TempData] public string? Notice { get; set; }
+    public ValuationModel? ModelVersion { get; private set; }
+    public ValuationRuleSet Rules { get; private set; } = null!;
+    public int Available { get; private set; }
+    public bool Changed { get; private set; }
+    public int Days => ModelVersion?.Snapshot.WindowDays ?? 180;
+
+    public async Task<IActionResult> OnPostTrainAsync(int days, CancellationToken ct)
+    {
+        if (!User.IsInRole(AccountRules.Admin)) return Forbid();
+        try
+        {
+            var m = await pricing.Train(Demo, days, Actor, ct);
+            Notice = $"Zapisano model nr {m.Id}.";
+        }
+        catch (PricingException ex) { Notice = ex.Message; }
+        return RedirectToPage(new { Demo });
+    }
+
+    public async Task<IActionResult> OnPostRulesAsync(string battery, string small, string large, string parts, CancellationToken ct)
+    {
+        if (!User.IsInRole(AccountRules.Admin)) return Forbid();
+        try
+        {
+            var rules = new ValuationRuleSet(Amount(battery), Amount(small), Amount(large), Amount(parts), DateTimeOffset.UtcNow, Actor);
+            await pricing.SaveRules(rules, ct);
+            Notice = "Dodano nową wersję parametrów.";
+        }
+        catch (PricingException ex) { Notice = ex.Message; }
+        return RedirectToPage();
+    }
+
+    public static decimal Amount(string? value) => decimal.TryParse(value?.Trim().Replace(',', '.'),
+        System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture,
+        out decimal amount) ? amount : throw new PricingException("Wprowadź poprawną kwotę lub mnożnik.");
 
     public async Task OnGetAsync(CancellationToken ct)
     {
+        ModelVersion = await pricing.Latest(Demo, ct);
+        Rules = await pricing.Rules(ct);
+        var points = await pricing.Data(Demo, Days, DateOnly.FromDateTime(DateTime.UtcNow), ct);
+        Available = points.Length;
+        if (ModelVersion is { } model)
+            Changed = !points.Select(p => p.Key).SequenceEqual(model.Snapshot.Sample.Select(p => p.Key));
         Summary = await market.SummaryAsync(Demo, ct);
         Batches = await db.MarketBatches.AsNoTracking().Where(b => (b.Channel == MarketChannel.Synthetic) == Demo)
             .OrderByDescending(b => b.CreatedUtc).ToListAsync(ct);
         var ids = Batches.Select(b => b.UserId).ToArray();
         Authors = await db.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        if (ModelVersion is { } version) Changed |= Batches.Any(b => b.CreatedUtc > version.TrainedUtc || b.WithdrawnUtc > version.TrainedUtc);
     }
 
     public async Task<IActionResult> OnPostPreviewAsync(string? source, string? name, string? text, IFormFile? csv, CancellationToken ct)
