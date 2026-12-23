@@ -1,4 +1,5 @@
 @model TechnicalAssessment
+@using static LaptopDiagnostics.Infrastructure.ReportView
 @{
     var d = Model.Details;
     string Number(double? n) => n?.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("pl-PL")) ?? "—";
@@ -13,10 +14,9 @@
 @foreach (var finding in d.Findings)
 {
     <div class="py-2 border-top">
-        <strong>@(finding.Impact == Impact.Warning ? "Ostrzeżenie" : $"Klasa {finding.Impact}") · @finding.Description</strong>
-        <span>@finding.Value@finding.Unit</span>
+        <strong>@(finding.Impact == Impact.Warning ? "Ostrzeżenie" : $"Klasa {finding.Impact}") · @FindingText(finding)</strong>
         @if (finding.Threshold.Length > 0) { <span>— próg @finding.Threshold@finding.Unit</span> }
-        <div class="small text-secondary">@finding.Source · @finding.RuleId</div>
+        <div class="small text-secondary">@finding.RuleId</div>
     </div>
 }
 @if (d.Missing.Count > 0)
@@ -32,10 +32,10 @@
     <div class="border-top py-2">
         <strong>@c.Method @c.Version</strong> · @c.Group
         <div>
-            Wynik @Number(c.Result) @c.Unit
+            Wynik @Number(c.Result) @BenchmarkUnit(c.Unit)
             @if (c.Devices > 0)
             {
-                <span>· urządzenia w grupie @c.Devices · mediana @Number(c.GroupMedian) @c.Unit</span>
+                <span>· urządzenia w grupie @c.Devices · mediana @Number(c.GroupMedian) @BenchmarkUnit(c.Unit)</span>
             }
         </div>
         @if (c.Reason != null) { <span>@c.Reason</span> }

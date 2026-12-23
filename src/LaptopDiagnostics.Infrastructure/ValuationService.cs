@@ -70,6 +70,10 @@ public sealed class ValuationService(AppDbContext db)
 
     public async Task SaveRules(ValuationRuleSet rules, CancellationToken ct)
     {
+        if (rules.Visual is not { } rates || rates.Minor < 0 || rates.Visible < rates.Minor || rates.Severe < rates.Visible ||
+           rates.Severe > 100 || rates.Limit is < 0 or > 100 ||
+           new[] { rates.Screen, rates.Hinge, rates.Charger }.Any(p => p < 0 || p > 100000 || Math.Round(p, 2) != p))
+            throw new PricingException("Sprawdź rosnące potrącenia i limit (0–100%) oraz koszty (0–100 000 zł).");
         if (rules.PartsFactor is <= 0 or > 1 ||
             new[] { rules.Battery, rules.SmallDrive, rules.LargeDrive }.Any(cost => cost < 0 || cost > 100000 || Math.Round(cost, 2) != cost))
             throw new PricingException("Sprawdź koszty (0–100 000 zł) oraz mnożnik (powyżej 0 do 1).");
@@ -93,7 +97,11 @@ public sealed class ValuationService(AppDbContext db)
         var report = DeviceHistory.Read(json);
         var rules = await Rules(ct);
         var capacities = AssessmentMapping.Drives(report).Where(AssessmentMapping.Internal).Select(PricingFeatures.Capacity).ToArray();
-        var result = ValuationCalculator.Calculate(model.Snapshot, report.Inventory, capacities, assessment, rules);
+        var visual = await db.Inspections.AsNoTracking().Where(v => v.ReportId == reportId)
+            .OrderByDescending(v => v.Version).FirstOrDefaultAsync(ct);
+        if (visual?.Version != assessment.Details.VisualVersion)
+            throw new PricingException("Ocena nie uwzględnia ostatnich oględzin. Odśwież badanie.");
+        var result = ValuationCalculator.Calculate(model.Snapshot, report.Inventory, capacities, assessment, rules, visual);
         var proposal = new Valuation(reportId, assessment.Id, model.Id, rules.Id, DateTimeOffset.UtcNow, actor, result);
         db.Valuations.Add(proposal);
         db.Record(actor, "ValueReport", reportId);

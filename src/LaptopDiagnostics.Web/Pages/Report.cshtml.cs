@@ -8,11 +8,33 @@ using Microsoft.EntityFrameworkCore;
 namespace LaptopDiagnostics.Web.Pages;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ReportModel(AppDbContext db, DeviceRegistry registry, ValuationService pricing) : PageModel
+public sealed class ReportModel(AppDbContext db, DeviceRegistry registry, ValuationService pricing, AssessmentService assessments) : PageModel
 {
     public Contracts.DiagnosticReport Data { get; private set; } = null!;
     public Guid? DeviceId { get; private set; }
     public List<TechnicalAssessment> Assessments { get; private set; } = [];
+
+    public List<VisualAssessment> Inspections { get; private set; } = [];
+    public sealed class ItemInput
+    {
+        public Damage? Rating { get; set; }
+        public string? Comment { get; set; }
+    }
+
+    public async Task<IActionResult> OnPostInspectAsync(Guid id, int? previous, ItemInput[] items, string? notes,
+        bool swollen, bool cracked, bool brokenHinge, bool missingCharger, CancellationToken ct)
+    {
+        if (previous is null or < 0 or int.MaxValue || items.Length != 8 || notes?.Length > 2000 ||
+            items.Any(i => i.Rating == null || !Enum.IsDefined(i.Rating.Value) || i.Comment?.Length > 500) ||
+            !ModelState.IsValid)
+            return BadRequest("Sprawdź osiem ocen, komentarze (do 500 znaków) i uwagi (do 2000 znaków).");
+        var visual = new VisualAssessment(id, previous.Value + 1, Actor, DateTimeOffset.UtcNow, notes,
+            items.Select((i, n) => new VisualAssessmentItem((VisualPart)n, i.Rating!.Value, i.Comment)).ToArray(),
+            swollen, cracked, brokenHinge, missingCharger);
+        if (!await assessments.InspectAsync(visual, ct))
+            return StatusCode(409, "Oględziny zmieniły się lub brak badania. Odśwież stronę przed zapisem.");
+        return RedirectToPage(null, null, new { id }, "inspection");
+    }
 
     public List<Valuation> Quotes { get; private set; } = [];
     public List<ValuationDecision> Decisions { get; private set; } = [];
@@ -25,10 +47,11 @@ public sealed class ReportModel(AppDbContext db, DeviceRegistry registry, Valuat
         Assessments = await db.Assessments.AsNoTracking().Where(a => a.ReportId == id)
             .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id).ToListAsync(ct);
         Quotes = await db.Valuations.AsNoTracking().Where(v => v.ReportId == id).OrderByDescending(v => v.Id).ToListAsync(ct);
-        if (Quotes.Count == 0) return;
+        Inspections = await db.Inspections.AsNoTracking().Where(v => v.ReportId == id).OrderByDescending(v => v.Version).ToListAsync(ct);
+        if (Quotes.Count == 0 && Inspections.Count == 0) return;
         var ids = Quotes.Select(v => v.Id).ToArray();
         Decisions = await db.Decisions.AsNoTracking().Where(d => ids.Contains(d.ValuationId)).OrderByDescending(d => d.Id).ToListAsync(ct);
-        var users = Quotes.Select(v => v.AuthorId).Concat(Decisions.Select(d => (Guid?)d.AuthorId)).ToArray();
+        var users = Quotes.Select(v => v.AuthorId).Concat(Decisions.Select(d => (Guid?)d.AuthorId)).Concat(Inspections.Select(i => (Guid?)i.AuthorId)).ToArray();
         Authors = await db.Users.Where(u => users.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
     }
 
@@ -71,6 +94,12 @@ public sealed class ReportModel(AppDbContext db, DeviceRegistry registry, Valuat
         DeviceId = row.DeviceId;
         await LoadAssessmentsAsync(id, ct);
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostPdfAsync(Guid id, [FromServices] ReportExport export, CancellationToken ct)
+    {
+        var pdf = await export.GenerateAsync(id, Actor, ct);
+        return pdf == null ? NotFound() : File(pdf.Bytes, "application/pdf", pdf.Name);
     }
 
     public async Task<IActionResult> OnPostDownloadAsync(Guid id, CancellationToken ct)

@@ -19,7 +19,8 @@ public sealed record ValuationRuleSet(decimal Battery, decimal SmallDrive, decim
     decimal PartsFactor, DateTimeOffset CreatedUtc, Guid? AuthorId)
 {
     public long Id { get; init; }
-    public string Version { get; init; } = "1.0";
+    public string Version { get; init; } = "1.1";
+    public VisualRates? Visual { get; init; } = new();
 }
 
 public sealed record Contribution(string Feature, decimal Amount);
@@ -29,7 +30,7 @@ public sealed record Adjustment(string Reason, string Source, decimal Amount);
 public sealed record Estimate(MarketFeatures Features, decimal BasePrice, decimal ModelPrice,
     decimal Price, decimal Lower, decimal Upper, string Confidence, string Variant, decimal Kv, decimal Kt,
     Contribution[] Contributions, Adjustment[] Adjustments, Comparable[] Comparables, decimal? ComparableMedian,
-    string[] Warnings);
+    string[] Warnings, int? VisualVersion = null, VisualDiscount[]? Discounts = null);
 
 public sealed record Valuation(Guid ReportId, long AssessmentId, long ModelId, long RulesId,
     DateTimeOffset CreatedUtc, Guid? AuthorId, Estimate Result)

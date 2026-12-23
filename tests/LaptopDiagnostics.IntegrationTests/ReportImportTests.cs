@@ -34,7 +34,7 @@ public sealed partial class ReportImportTests : IAsyncLifetime
         if (!DatabaseTarget.IntegrationTest.Accepts(actual))
             throw new InvalidOperationException("Wymagana baza laptopdiagnostics_test.");
         await db.Database.ExecuteSqlRawAsync("""
-            TRUNCATE laptopdiagnostics.valuation_decisions, laptopdiagnostics.valuations,
+            TRUNCATE laptopdiagnostics.visual_assessments, laptopdiagnostics.valuation_decisions, laptopdiagnostics.valuations,
                 laptopdiagnostics.technical_assessments, laptopdiagnostics.report_import_conflicts, laptopdiagnostics.benchmark_results,
                 laptopdiagnostics.hardware_snapshots, laptopdiagnostics.diagnostic_reports,
                 laptopdiagnostics.device_identifiers, laptopdiagnostics.devices

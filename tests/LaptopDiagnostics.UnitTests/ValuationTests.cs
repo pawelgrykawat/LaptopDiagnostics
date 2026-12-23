@@ -202,6 +202,13 @@ public class ValuationTests
         Assert.Equal(1, v.Kt);
         Assert.Equal(5, v.Comparables.Length);
         Assert.Equal(1200m, v.ComparableMedian);
+        var large = model with { Sample = Sample(100).Select(p => p with { Features=f, X=x }).ToArray() };
+        Assert.Equal("Średnia", Quote(large).Confidence);
+        Assert.Contains("stan wizualny nie oceniony", Quote(large).Warnings);
+        var inspected = new VisualAssessment(a.ReportId, 1, Guid.NewGuid(), default, null,
+            Enum.GetValues<VisualPart>().Select(p=>new VisualAssessmentItem(p,Damage.None,null)).ToArray(),
+            false,false,false,false);
+        Assert.Equal("Wysoka", ValuationCalculator.Calculate(large,inv,[],inspected.Apply(a),Rules,inspected).Confidence);
         var two = Quote(model with { Sample = rows[..3] });
         Assert.Equal("Niska", two.Confidence);
         Assert.Contains(two.Warnings, w => w.Contains("Mniej niż trzy"));

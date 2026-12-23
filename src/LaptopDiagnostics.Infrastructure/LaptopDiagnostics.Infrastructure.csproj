@@ -6,6 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <EmbeddedResource Include="Fonts/*.ttf" />
+    <None Update="Fonts/*.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <InternalsVisibleTo Include="LaptopDiagnostics.UnitTests" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />

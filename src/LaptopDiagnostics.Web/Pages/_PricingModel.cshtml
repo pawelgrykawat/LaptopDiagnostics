@@ -57,6 +57,14 @@
                 <label class="col-md-3">Dysk ≤ 512 GB (zł)<input class="form-control" name="small" value="@r.SmallDrive" required /></label>
                 <label class="col-md-3">Dysk > 512 GB (zł)<input class="form-control" name="large" value="@r.LargeDrive" required /></label>
                 <label class="col-md-3">Na części (0–1)<input class="form-control" name="parts" value="@r.PartsFactor" required /></label>
+                @{var visual=r.Visual??new VisualRates();}
+                <label class="col-md-3">Drobne (%)<input class="form-control" name="minor" value="@visual.Minor" required /></label>
+                <label class="col-md-3">Wyraźne (%)<input class="form-control" name="visible" value="@visual.Visible" required /></label>
+                <label class="col-md-3">Poważne (%)<input class="form-control" name="severe" value="@visual.Severe" required /></label>
+                <label class="col-md-3">Limit łączny (%)<input class="form-control" name="limit" value="@visual.Limit" required /></label>
+                <label class="col-md-3">Matryca (zł)<input class="form-control" name="screen" value="@visual.Screen" required /></label>
+                <label class="col-md-3">Zawias (zł)<input class="form-control" name="hinge" value="@visual.Hinge" required /></label>
+                <label class="col-md-3">Zasilacz (zł)<input class="form-control" name="charger" value="@visual.Charger" required /></label>
                 <div><button class="btn btn-outline-primary">Zapisz nową wersję</button></div>
             </form>
         </details>

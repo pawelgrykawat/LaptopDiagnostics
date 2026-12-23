@@ -661,6 +661,10 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("version");
 
+                    b.Property<string>("Visual")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("visual");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
@@ -678,6 +682,60 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                             SmallDrive = 150m,
                             Version = "1.0"
                         });
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.VisualAssessment", b =>
+                {
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<bool>("BrokenHinge")
+                        .HasColumnType("boolean")
+                        .HasColumnName("broken_hinge");
+
+                    b.Property<bool>("Cracked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cracked");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
+                    b.Property<bool>("Manual")
+                        .HasColumnType("boolean")
+                        .HasColumnName("manual");
+
+                    b.Property<bool>("MissingCharger")
+                        .HasColumnType("boolean")
+                        .HasColumnName("missing_charger");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<bool>("Swollen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("swollen");
+
+                    b.HasKey("ReportId", "Version");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("visual_assessments", "laptopdiagnostics");
                 });
 
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>
@@ -1166,6 +1224,21 @@ namespace LaptopDiagnostics.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("LaptopDiagnostics.Domain.VisualAssessment", b =>
+                {
+                    b.HasOne("LaptopDiagnostics.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LaptopDiagnostics.Domain.DiagnosticReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LaptopDiagnostics.Infrastructure.AgentSession", b =>

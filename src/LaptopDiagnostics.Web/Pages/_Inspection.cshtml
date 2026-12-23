@@ -1,0 +1,67 @@
+@model LaptopDiagnostics.Web.Pages.ReportModel
+@{
+    var latest=Model.Inspections.FirstOrDefault();
+    string[] ratings=["Nie oceniono","Bez uszkodzeń","Drobne","Wyraźne","Poważne"];
+    string[] defects=["Spuchnięta bateria","Pęknięta matryca","Uszkodzony lub złamany zawias","Brak zasilacza"];
+    VisualPart[] affected=[VisualPart.Battery,VisualPart.Screen,VisualPart.Hinges,VisualPart.Completeness];
+}
+<section class="sheet" id="inspection">
+    <h2>Oględziny</h2>
+    <p class="text-secondary">Dane wprowadzone ręcznie · każde zapisanie tworzy nową wersję.</p>
+    @if(latest?.Swollen==true){<div class="alert alert-danger" role="alert"><strong>@VisualAssessment.Safety</strong></div>}
+    @for(int n=0;n<Model.Inspections.Count;n++)
+    {
+        var entry=Model.Inspections[n];
+        var prior=Model.Inspections.ElementAtOrDefault(n+1);
+        <details open="@(n==0)" class="border-top py-2">
+            <summary>Wersja @entry.Version · @Model.Author(entry.AuthorId) · @entry.CreatedUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC</summary>
+            @foreach(var item in entry.Items)
+            {
+                var old=prior?.Items[(int)item.Part];
+                <div class="py-1">
+                    <strong>@VisualAssessment.Label(item.Part)</strong> · @ratings[(int)item.Rating] @item.Comment
+                    @if(old!=null && old!=item){<mark>Poprzednio · @ratings[(int)old.Rating] @old.Comment</mark>}
+                </div>
+            }
+            @for(int j=0;j<4;j++)
+            {
+                bool active=entry.Critical(affected[j]);
+                if(active || prior?.Critical(affected[j])==true){
+                    <div>@defects[j] · @(active?"tak":"nie") @if(prior!=null && prior.Critical(affected[j])!=active){<mark>Zmiana</mark>}</div>
+                }
+            }
+            <div>Uwagi · @(entry.Notes??"—") @if(prior!=null && prior.Notes!=entry.Notes){<mark>Zmiana</mark>}</div>
+        </details>
+    }
+    <details open="@(latest==null)" class="mt-3">
+        <summary class="fw-semibold">@(latest==null?"Wprowadź oględziny":"Edytuj i zapisz nową wersję")</summary>
+        <form method="post" asp-page-handler="Inspect" asp-route-id="@Model.Data.ReportId">
+            <input type="hidden" name="previous" value="@(latest?.Version??0)" />
+            @for(int i=0;i<8;i++)
+            {
+                var part=(VisualPart)i;
+                var item=latest?.Items[i];
+                <fieldset class="border-top py-3">
+                    <legend class="fs-6 fw-semibold">@VisualAssessment.Label(part)</legend>
+                    <div class="d-flex flex-wrap gap-3 mb-2">
+                    @foreach(var rating in Enum.GetValues<Damage>())
+                    {
+                        <label><input type="radio" name="items[@i].Rating" value="@rating" checked="@((item?.Rating??Damage.Unassessed)==rating)" required /> @ratings[(int)rating]</label>
+                    }
+                    </div>
+                    <input class="form-control" name="items[@i].Comment" maxlength="500" aria-label="Komentarz · @VisualAssessment.Label(part)" placeholder="Komentarz (opcjonalnie)" value="@item?.Comment" />
+                </fieldset>
+            }
+            <fieldset class="mb-3">
+                <legend class="fs-5">Usterki krytyczne</legend>
+                <p class="small text-secondary">Zaznacz niezależnie od skali. Dla oznaczonego elementu wycena pomija potrącenie procentowe.</p>
+                <label class="d-block"><input type="checkbox" name="swollen" value="true" checked="@(latest?.Swollen==true)" /> Spuchnięta bateria</label>
+                <label class="d-block"><input type="checkbox" name="cracked" value="true" checked="@(latest?.Cracked==true)" /> Pęknięta matryca</label>
+                <label class="d-block"><input type="checkbox" name="brokenHinge" value="true" checked="@(latest?.BrokenHinge==true)" /> Uszkodzony lub złamany zawias</label>
+                <label class="d-block"><input type="checkbox" name="missingCharger" value="true" checked="@(latest?.MissingCharger==true)" /> Brak zasilacza</label>
+            </fieldset>
+            <label class="w-100">Uwagi ogólne<textarea class="form-control" name="notes" maxlength="2000">@latest?.Notes</textarea></label>
+            <button class="btn btn-primary mt-3">Zapisz oględziny</button>
+        </form>
+    </details>
+</section>

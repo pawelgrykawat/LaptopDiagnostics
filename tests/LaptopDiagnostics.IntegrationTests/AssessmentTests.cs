@@ -18,7 +18,7 @@ public sealed partial class ReportImportTests
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var first = await db.Assessments.AsNoTracking().SingleAsync();
         Assert.Equal(TechnicalGrade.D, first.Grade);
-        Assert.Equal("1.0", first.RuleVersion);
+        Assert.Equal("1.1", first.RuleVersion);
         Assert.Equal("DISK-NVME-SPARE", first.Details.Findings.First().RuleId);
         var secondId = Guid.CreateVersion7();
         var newer = Changed(root =>

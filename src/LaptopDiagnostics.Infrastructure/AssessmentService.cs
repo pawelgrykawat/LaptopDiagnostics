@@ -26,6 +26,27 @@ public sealed class AssessmentService(AppDbContext db)
         db.Assessments.Add(AssessmentMapping.Assess(device, cpu, json, reference, DateTimeOffset.UtcNow));
     }
 
+    public async Task<bool> InspectAsync(VisualAssessment visual, CancellationToken ct)
+    {
+        if (!visual.Manual || visual.Notes?.Length > 2000 ||
+            !visual.Items.Select(i => i.Part).SequenceEqual(Enum.GetValues<VisualPart>()) ||
+            visual.Items.Any(i => !Enum.IsDefined(i.Rating) || i.Comment?.Length > 500))
+            throw new ArgumentException("Nieprawidłowe oględziny.");
+        var id = visual.ReportId;
+        var report = await db.Reports.Where(r => r.ReportId == id)
+            .Select(r => new { r.DeviceId, r.Snapshot.CpuName, r.ContentJson }).SingleOrDefaultAsync(ct);
+        if (report == null || visual.Version != 1 + (await db.Inspections.Where(v => v.ReportId == id)
+            .MaxAsync(v => (int?)v.Version, ct) ?? 0)) return false;
+        var assessment = AssessmentMapping.Assess(report.DeviceId, report.CpuName, report.ContentJson,
+            await ReferenceAsync(ct), DateTimeOffset.UtcNow);
+        db.Inspections.Add(visual);
+        db.Assessments.Add(visual.Apply(assessment));
+        db.Record(visual.AuthorId, "VisualAssessment", id, $"Version {visual.Version}");
+        // One SaveChanges transaction. The composite key also guards concurrent edits.
+        try { await db.SaveChangesAsync(ct); return true; }
+        catch (DbUpdateException e) when (e.InnerException is Npgsql.PostgresException { SqlState: "23505" }) { return false; }
+    }
+
     public async Task<int> RecalculateAsync(bool missingOnly, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
@@ -39,11 +60,14 @@ public sealed class AssessmentService(AppDbContext db)
         foreach (var batch in ids.Chunk(20))
         {
             var rows = await db.Reports.Where(r => batch.Contains(r.ReportId))
-                .Select(r => new { r.DeviceId, r.Snapshot.CpuName, r.ContentJson }).ToListAsync(ct);
+                .Select(r => new { r.ReportId, r.DeviceId, r.Snapshot.CpuName, r.ContentJson }).ToListAsync(ct);
             foreach (var r in rows)
             {
                 ct.ThrowIfCancellationRequested();
-                db.Assessments.Add(AssessmentMapping.Assess(r.DeviceId, r.CpuName, r.ContentJson, reference, at));
+                var assessment = AssessmentMapping.Assess(r.DeviceId, r.CpuName, r.ContentJson, reference, at);
+                var visual = await db.Inspections.AsNoTracking().Where(v => v.ReportId == r.ReportId)
+                    .OrderByDescending(v => v.Version).FirstOrDefaultAsync(ct);
+                db.Assessments.Add(visual?.Apply(assessment) ?? assessment);
                 count++;
             }
             await db.SaveChangesAsync(ct);

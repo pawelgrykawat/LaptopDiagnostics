@@ -41,12 +41,13 @@ public sealed class MarketModel(AppDbContext db, MarketService market, IMemoryCa
         return RedirectToPage(new { Demo });
     }
 
-    public async Task<IActionResult> OnPostRulesAsync(string battery, string small, string large, string parts, CancellationToken ct)
+    public async Task<IActionResult> OnPostRulesAsync(string battery, string small, string large, string parts, string minor, string visible, string severe, string limit, string screen, string hinge, string charger, CancellationToken ct)
     {
         if (!User.IsInRole(AccountRules.Admin)) return Forbid();
         try
         {
-            var rules = new ValuationRuleSet(Amount(battery), Amount(small), Amount(large), Amount(parts), DateTimeOffset.UtcNow, Actor);
+            var rules = new ValuationRuleSet(Amount(battery), Amount(small), Amount(large), Amount(parts), DateTimeOffset.UtcNow, Actor)
+            { Visual = new(Amount(minor), Amount(visible), Amount(severe), Amount(limit), Amount(screen), Amount(hinge), Amount(charger)) };
             await pricing.SaveRules(rules, ct);
             Notice = "Dodano nową wersję parametrów.";
         }

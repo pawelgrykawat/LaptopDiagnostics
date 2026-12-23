@@ -65,11 +65,11 @@
                 {
                     <tr class="table-warning"><td colspan="3">
                         <a class="fw-semibold text-dark" asp-page="/Report" asp-route-id="@row.Id">⚠ Nieprzypisany raport — @(row.Manufacturer ?? "—") @(row.Model ?? "—"), @row.Last?.ToString("dd.MM.yyyy HH:mm") UTC</a>
-                    </td><td colspan="5"><partial name="_Grade" model="row.Grade" /></td></tr>
+                    </td><td colspan="5"><partial name="_Grade" model="row.Grade" /> @if(!row.Inspected){ <small class="text-secondary">Brak oględzin</small> }</td></tr>
                     continue;
                 }
                 <tr><td>@(row.Manufacturer ?? "—")</td><td><a asp-page="/Device" asp-route-id="@row.Id">@(row.Model ?? "Szczegóły")</a></td>
-                    <td>@(row.Family ?? "—")</td><td><partial name="_Grade" model="row.Grade" /></td>
+                    <td>@(row.Family ?? "—")</td><td><partial name="_Grade" model="row.Grade" /> @if(!row.Inspected){ <small class="text-secondary d-block">Brak oględzin</small> }</td>
                     <td class="text-nowrap">@(row.ApprovedPrice is decimal price ? $"{price:N2} zł" : "—")</td>
                     <td>@row.Count</td><td>@(row.Last?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
                     <td>

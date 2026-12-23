@@ -19,6 +19,7 @@ public static class DatabaseServices
         services.AddScoped<IDatabaseProbe, DatabaseProbe>();
         services.AddScoped<IReportStore, ReportStore>();
         services.AddScoped<ReportImport>();
+        services.AddScoped<ReportExport>();
         services.AddScoped<AssessmentService>();
         services.AddScoped<ValuationService>();
         return services;

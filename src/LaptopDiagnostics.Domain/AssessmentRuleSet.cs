@@ -5,7 +5,7 @@ namespace LaptopDiagnostics.Domain;
 public static class AssessmentRuleSet
 {
     // D32: każda granica to hipoteza do walidacji w S13.
-    public const string Version = "1.0";
+    public const string Version = "1.1";
     public const int BatteryD = 40, BatteryC = 60, BatteryB = 80, SuspectHealth = 100;
     public const int WearB = 50, WearC = 80, WearD = 100;
     public const int MinDevices = 5, LowRatio = 85, VeryLowRatio = 70;
@@ -111,9 +111,12 @@ public static class AssessmentRuleSet
         var ordered = findings.OrderByDescending(f => f.Impact).ToArray();
         var grade = ordered.FirstOrDefault()?.Impact switch
         {
-            Impact.E => TechnicalGrade.E, Impact.D => TechnicalGrade.D,
+            Impact.E => TechnicalGrade.E,
+            Impact.D => TechnicalGrade.D,
             _ when missing.Count > 0 => TechnicalGrade.Unverified,
-            Impact.C => TechnicalGrade.C, Impact.B => TechnicalGrade.B, _ => TechnicalGrade.A
+            Impact.C => TechnicalGrade.C,
+            Impact.B => TechnicalGrade.B,
+            _ => TechnicalGrade.A
         };
         return new(input.ReportId, Version, grade, at.ToUniversalTime(),
             new(ordered, missing, comparisons, notes, "nie oceniono"));

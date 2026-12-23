@@ -6,7 +6,7 @@ namespace LaptopDiagnostics.Infrastructure;
 
 public sealed record DeviceRow(Guid Id, IdentificationStatus Status, string? Manufacturer, string? Model,
     string? Family, int Count, DateTimeOffset? Last, bool HasIdentifiers, bool IsReport, TechnicalGrade? Grade,
-    decimal? ApprovedPrice);
+    decimal? ApprovedPrice, bool Inspected);
 
 public sealed class DeviceRegistry(AppDbContext db)
 {
@@ -43,6 +43,7 @@ public sealed class DeviceRegistry(AppDbContext db)
                        Grade = db.Assessments.Where(a => a.ReportId == last.ReportId)
                            .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
                            .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(),
+                       LastReport = (Guid?)last.ReportId,
                        IsReport = false
                    };
         if (includeUnassigned && status != IdentificationStatus.Confirmed)
@@ -66,6 +67,7 @@ public sealed class DeviceRegistry(AppDbContext db)
                 Grade = db.Assessments.Where(a => a.ReportId == r.ReportId)
                     .OrderByDescending(a => a.AssessedAtUtc).ThenByDescending(a => a.Id)
                     .Select(a => (TechnicalGrade?)a.Grade).FirstOrDefault(),
+                LastReport = (Guid?)r.ReportId,
                 IsReport = true
             }));
         }
@@ -90,8 +92,11 @@ public sealed class DeviceRegistry(AppDbContext db)
                  join report in db.Reports on price.ReportId equals report.ReportId
                  where report.DeviceId == r.Id
                  orderby decision.Id descending
-                 select (decimal?)decision.Price).FirstOrDefault())).ToListAsync(ct);
+                 select (decimal?)decision.Price).FirstOrDefault(), HasInspection(db.Inspections.Where(v => v.ReportId == r.LastReport)
+                    .OrderByDescending(v => v.Version).FirstOrDefault()))).ToListAsync(ct);
     }
+
+    private static bool HasInspection(VisualAssessment? entry) => entry?.Assessed == true;
 
     public async Task<byte[]?> DownloadAsync(Guid id, Guid actor, CancellationToken ct)
     {

@@ -9,6 +9,7 @@ namespace LaptopDiagnostics.Infrastructure;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<VisualAssessment> Inspections => Set<VisualAssessment>();
     public DbSet<AuditLog> Audit => Set<AuditLog>();
     public DbSet<ValuationModel> Models => Set<ValuationModel>();
     public DbSet<ValuationRuleSet> PricingRules => Set<ValuationRuleSet>();
@@ -32,6 +33,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema(Schema);
+        var visual = model.Entity<VisualAssessment>().ToTable("visual_assessments");
+        visual.HasKey(v => new { v.ReportId, v.Version });
+        visual.HasOne<DiagnosticReport>().WithMany().HasForeignKey(v => v.ReportId).OnDelete(DeleteBehavior.Restrict);
+        visual.HasOne<ApplicationUser>().WithMany().HasForeignKey(v => v.AuthorId).OnDelete(DeleteBehavior.Restrict);
+        visual.Property(v => v.Items).HasColumnType("jsonb").HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => JsonSerializer.Deserialize<VisualAssessmentItem[]>(v, (JsonSerializerOptions?)null)!)
+            .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<VisualAssessmentItem[]>(
+                (a, b) => a!.SequenceEqual(b!), items => items.Aggregate(0, (hash, item) => HashCode.Combine(hash, item)), items => items.ToArray()));
         var pricing = model.Entity<ValuationModel>().ToTable("valuation_models");
         pricing.HasIndex(m => new { m.Synthetic, m.Id });
         pricing.Property(m => m.Snapshot).HasColumnType("jsonb").HasConversion(
@@ -39,7 +49,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             s => JsonSerializer.Deserialize<ModelSnapshot>(s, (JsonSerializerOptions?)null)!);
         var rules = model.Entity<ValuationRuleSet>().ToTable("valuation_rules");
         rules.Property(r => r.Id).HasIdentityOptions(startValue: 2);
-        rules.HasData(new ValuationRuleSet(200, 150, 250, 0.25m, new DateTimeOffset(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), null) { Id = 1 });
+        rules.Property(r => r.Visual).HasColumnType("jsonb").HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => JsonSerializer.Deserialize<VisualRates>(v, (JsonSerializerOptions?)null));
+        rules.HasData(new ValuationRuleSet(200, 150, 250, 0.25m, new DateTimeOffset(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), null) { Id = 1, Version = "1.0", Visual = null });
         var prices = model.Entity<Valuation>().ToTable("valuations");
         prices.HasOne<DiagnosticReport>().WithMany().HasForeignKey(v => v.ReportId).OnDelete(DeleteBehavior.Restrict);
         prices.HasOne<TechnicalAssessment>().WithMany().HasForeignKey(v => v.AssessmentId).OnDelete(DeleteBehavior.Restrict);

@@ -1,6 +1,6 @@
 @page "{id:guid}"
 @model LaptopDiagnostics.Web.Pages.ReportModel
-@using static LaptopDiagnostics.Web.ReportView
+@using static LaptopDiagnostics.Infrastructure.ReportView
 @using C = LaptopDiagnostics.Contracts
 @{
     ViewData["Title"] = "Badanie";
@@ -15,6 +15,9 @@
 else { <a asp-page="/Index">← Laptopy</a> }
 <div class="d-flex flex-wrap gap-3 justify-content-between my-3">
     <h1 class="h3">Badanie · @data.CreatedAtUtc.UtcDateTime.ToString("dd.MM.yyyy HH:mm:ss") UTC</h1>
+    <form method="post" asp-page-handler="Pdf" asp-route-id="@data.ReportId">
+        <button class="btn btn-primary">Pobierz raport PDF</button>
+    </form>
     <form method="post" asp-page-handler="Download" asp-route-id="@data.ReportId">
         <button class="btn btn-primary">Pobierz oryginalny raport</button>
     </form>
@@ -43,6 +46,7 @@ else { <a asp-page="/Index">← Laptopy</a> }
     else { <p>Brak zapisanej oceny.</p> }
     <p class="text-secondary mt-3">Ocena wspiera rzeczoznawcę i nie zastępuje jego decyzji.</p>
 </section>
+<partial name="_Inspection" model="Model" />
 <partial name="_Valuation" model="Model" />
 <section class="sheet">
     <h2>Konfiguracja</h2>
@@ -83,7 +87,7 @@ else { <a asp-page="/Index">← Laptopy</a> }
     @foreach (var d in diagnostics.DiskHealth)
     {
         <h3>@Read(d.Disk.FriendlyName) · @Read(d.Disk.Model)</h3>
-        <p>Stan zgłaszany przez Windows (kod) · @Read(d.Disk.HealthStatus)</p>
+        <p>Stan zgłaszany przez Windows · @DiskHealthStatus(d.Disk.HealthStatus)</p>
         @if (d.Smart?.TryGetValue(out var smart) == true && smart != null)
         {
             <p>NVMe SMART · zużycie @smart.Used% · czas pracy @smart.Hours h · temperatura @Read(smart.Celsius, " °C")</p>
@@ -107,9 +111,9 @@ else { <a asp-page="/Index">← Laptopy</a> }
 <section class="sheet">
     <h2>Temperatury</h2>
     @if (diagnostics.Temperatures.Count == 0) { <p>@Missing</p> }
-    @foreach (var zone in diagnostics.Temperatures)
+    @foreach (var (label, value) in TemperatureRows(diagnostics.Temperatures))
     {
-        <p>@zone.Source · @string.Join(" / ", zone.Samples.Select(s => Read(s, " °C")).DefaultIfEmpty(Missing))</p>
+        <p>@label · @value</p>
     }
 </section>
 <section class="sheet table-responsive">
@@ -124,14 +128,14 @@ else { <a asp-page="/Index">← Laptopy</a> }
         @foreach (var b in data.Benchmarks.Results)
         {
             <tr><td>@b.MethodId</td><td>@b.MethodVersion</td>
-                <td>@(b.Median.HasValue ? $"{b.Median:0.##} {b.Unit}" : b.MethodId == "RAM-INT" ? "—" : Missing)</td>
+                <td>@(b.Median.HasValue ? $"{b.Median:0.##} {BenchmarkUnit(b.Unit)}" : b.MethodId == "RAM-INT" ? "—" : Missing)</td>
                 <td>@Power(b.Context.Power)</td><td>@BenchmarkState(b)</td></tr>
             @if (b.Checks is { Count: > 0 })
             {
                 <tr><td colspan="5"><strong>RAM-INT</strong>
                 @foreach (var check in b.Checks)
                 {
-                    <div>@Pattern(check.Pattern) · sprawdzono @check.CheckedBytes B · niezgodności @check.Mismatches · @check.Elapsed.TotalMilliseconds.ToString("0.##") ms</div>
+                    <div>@Pattern(check.Pattern) · sprawdzono @CheckedMemory(check.CheckedBytes) · niezgodności @check.Mismatches · @check.Elapsed.TotalMilliseconds.ToString("0.##") ms</div>
                 }
                 </td></tr>
             }

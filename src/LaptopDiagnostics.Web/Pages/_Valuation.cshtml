@@ -8,6 +8,10 @@
     </div>
     @if (Model.PricingMessage != null) { <p class="alert alert-info">@Model.PricingMessage</p> }
     @if (Model.Quotes.Count == 0) { <p>Brak zapisanej propozycji. Wycena wymaga rzeczywistego modelu z danych rynkowych.</p> }
+    @if(Model.Quotes.Count>0 && Model.Inspections.FirstOrDefault()?.Version!=Model.Quotes[0].Result.VisualVersion)
+    {
+        <div class="alert alert-warning">Oględziny zmieniły się od ostatniej wyceny — wyceń ponownie</div>
+    }
     @foreach (var q in Model.Quotes)
     {
         var current = q == Model.Quotes[0];
@@ -15,7 +19,14 @@
         <details open="@current" class="border-top py-3">
             <summary><strong>@v.Price.ToString("N2") zł</strong> · @v.Variant · @q.CreatedUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC · @Model.Author(q.AuthorId)</summary>
             <p class="mt-2">Przedział 80% · @v.Lower.ToString("N2") – @v.Upper.ToString("N2") zł · Pewność @v.Confidence</p>
-            <p class="small text-secondary">Model nr @q.ModelId · parametry nr @q.RulesId · ocena nr @q.AssessmentId · stan wizualny nie oceniony</p>
+            <p class="small text-secondary">Model nr @q.ModelId · reguły wyceny @(v.Discounts==null?"1.0":"1.1") nr @q.RulesId · ocena nr @q.AssessmentId </p>
+            @if(Model.Inspections.FirstOrDefault(i=>i.Version==v.VisualVersion) is {} visual)
+            {
+                <p>Oględziny nr @visual.Version · wprowadzone ręcznie · @Model.Author(visual.AuthorId) · @visual.CreatedUtc.ToString("dd.MM.yyyy HH:mm:ss") UTC</p>
+                @foreach(var cut in v.Discounts??[]){<div>@cut.Part · −@cut.Percent%</div>}
+                <p>Łączne potrącenie wizualne po ograniczeniu · @((1-v.Kv)*100)% (@Math.Round(v.ModelPrice*(1-v.Kv),2) zł)</p>
+            }
+            else if(v.Discounts==null){<p>Stan wizualny nie oceniony</p>}
             @if(v.Warnings.Length>0)
             {
                 <ul class="alert alert-warning ps-4">@foreach(var w in v.Warnings){<li>@w</li>}</ul>

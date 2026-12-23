@@ -96,6 +96,13 @@ public sealed partial class ReportImportTests
         var v = await db.Valuations.AsNoTracking().SingleAsync();
         Assert.Equal(first.Id, v.ModelId);
         Assert.Equal(5, v.Result.Comparables.Length);
+        async Task<string> Export(HttpClient browser)
+        {
+            using var response=await AccountTests.Post(browser,page+"?handler=Pdf",new());
+            response.EnsureSuccessStatusCode();
+            return string.Concat(Pages(await response.Content.ReadAsByteArrayAsync()));
+        }
+        Assert.Contains("WYCENANIEZATWIERDZONA",await Export(client));
         var html = WebUtility.HtmlDecode(await client.GetStringAsync(page));
         Assert.Contains("Przedział 80%", html);
         Assert.Contains("Podobne oferty · 5", html);
@@ -114,6 +121,14 @@ public sealed partial class ReportImportTests
         });
         Assert.Equal(HttpStatusCode.Redirect, corrected.StatusCode);
         Assert.Contains("Test korekty", await client.GetStringAsync(page));
+        Assert.Null(v.Result.VisualVersion);
+        Assert.Contains("stan wizualny nie oceniony", v.Result.Warnings);
+        var inspection = InspectionForm(0);
+        inspection["cracked"] = "true";
+        inspection["items[1].Rating"] = "Severe";
+        using var inspected = await AccountTests.Post(client, page + "?handler=Inspect", inspection);
+        Assert.Equal(HttpStatusCode.Redirect, inspected.StatusCode);
+        Assert.Contains("Oględziny zmieniły się od ostatniej wyceny", WebUtility.HtmlDecode(await client.GetStringAsync(page)));
         var second = await pricing.Train(false, 180, null, default);
         var point = Assert.Single(second.Snapshot.Sample, p => p.Correction);
         Assert.Equal(price, point.Price);
@@ -121,6 +136,11 @@ public sealed partial class ReportImportTests
         var rules = await pricing.Rules(default);
         await pricing.SaveRules(new(rules.Battery + 1, 150, 250, 0.2m, DateTimeOffset.UtcNow, null), default);
         var next = await pricing.Quote(id, actor.Id, default);
+        Assert.Equal(.94m, next.Result.Kv);
+        Assert.Equal(1, next.Result.VisualVersion);
+        Assert.Contains(next.Result.Adjustments, c => c.Amount == 350);
+        Assert.Equal(Math.Max(0, Math.Round(next.Result.ModelPrice * .94m - next.Result.Adjustments.Sum(c => c.Amount), 2)), next.Result.Price);
+        Assert.DoesNotContain("Oględziny zmieniły się", WebUtility.HtmlDecode(await client.GetStringAsync(page)));
         Assert.NotEqual(v.RulesId, next.RulesId);
         Assert.Equal(second.Id, next.ModelId);
         Assert.NotEqual(first.Id, second.Id);
@@ -135,6 +155,30 @@ public sealed partial class ReportImportTests
         Assert.True(await db.Audit.AnyAsync(a => a.Action == "CorrectValuation" && a.UserId == actor.Id && a.ObjectId == id));
         var device = Assert.Single(await new DeviceRegistry(db).SearchAsync(null, null, null, null, false, 1, default, true));
         Assert.Equal(price, device.ApprovedPrice);
+        using var adminClient = WebTests.Client(host);
+        var admin = await AccountTests.Create(host, AccountRules.Admin);
+        using var login = await AccountTests.Login(adminClient, admin.UserName!);
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        using var changed = await AccountTests.Post(adminClient, "/Market?handler=Rules", new()
+        {
+            ["battery"]="210", ["small"]="150", ["large"]="250", ["parts"]="0,25",
+            ["screen"]="380", ["hinge"]="140", ["charger"]="85",
+            ["minor"]="1", ["visible"]="5", ["severe"]="10", ["limit"]="25"
+        });
+        Assert.Equal(HttpStatusCode.Redirect, changed.StatusCode);
+        var latestRules = await pricing.Rules(default);
+        Assert.Equal(admin.Id, latestRules.AuthorId);
+        Assert.Equal("1.1", latestRules.Version);
+        Assert.Equal(new VisualRates(1,5,10,25,380,140,85), latestRules.Visual);
+        using var revised = await AccountTests.Post(adminClient, page+"?handler=Inspect", InspectionForm(1));
+        Assert.Equal(HttpStatusCode.Redirect, revised.StatusCode);
+        Assert.True(await db.Inspections.AnyAsync(i=>i.Version==2 && i.AuthorId==admin.Id));
+        var pdf = await Export(adminClient);
+        Assert.Contains("Testkorekty",pdf);
+        Assert.Contains("812,34",pdf);
+        Assert.Contains("Wersja2",pdf);
+        Assert.Contains("Podobnaoferta",pdf);
+        Assert.DoesNotContain("WYCENANIEZATWIERDZONA",pdf);
         batch.WithdrawnUtc = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync();
         await Assert.ThrowsAsync<PricingException>(() => pricing.Quote(id, actor.Id, default));

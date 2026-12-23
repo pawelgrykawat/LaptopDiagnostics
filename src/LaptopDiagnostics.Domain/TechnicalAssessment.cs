@@ -10,7 +10,7 @@ public sealed record CpuComparison(string Method, string Version, string Unit, s
     int Devices, double? GroupMedian, double? Result, double? Ratio, string? Reason);
 
 public sealed record AssessmentDetails(IReadOnlyList<Finding> Findings, IReadOnlyList<string> Missing,
-    IReadOnlyList<CpuComparison> Comparisons, IReadOnlyList<string> Notes, string VisualState);
+    IReadOnlyList<CpuComparison> Comparisons, IReadOnlyList<string> Notes, string VisualState, int? VisualVersion = null);
 
 public sealed record TechnicalAssessment(Guid ReportId, string RuleVersion, TechnicalGrade Grade,
     DateTimeOffset AssessedAtUtc, AssessmentDetails Details)
